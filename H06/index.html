@@ -295,8 +295,8 @@ details.hint[open] summary { margin-bottom: 8px; }
 <figcaption>変更後の待機中。<code>On screen 6 / 8</code>。SKILL と ENEMY が消えます</figcaption>
 </figure>
 <figure>
-<img src="images/ex03_game_enemy.png" alt="Ex03 の Game ビュー、敵が近づいた直後。ENEMY HP 95 の文字が薄く出始めている。Readout は On screen 6 / 8" loading="lazy">
-<figcaption>敵が近づいたところ。ENEMY が 0.15 秒かけて出てきます。出きると <code>On screen 7 / 8</code> になります（この画像は出始めの瞬間です）</figcaption>
+<img src="images/ex03_game_enemy.png" alt="Ex03 の Game ビュー、敵が近いとき。上に ENEMY HP 97 が出て、Readout は On screen 7 / 8" loading="lazy">
+<figcaption>敵が近いとき。<code>On screen 7 / 8</code>。ENEMY だけが出ます</figcaption>
 </figure>
 </div>
 <figure>
@@ -349,7 +349,7 @@ details.hint[open] summary { margin-bottom: 8px; }
 </figure>
 <div class="pair">
 <figure>
-<img src="images/ex04_game_before.png" alt="Ex04 の Game ビュー、変更前。上に Readout の HUD 8 Menu 0、右上に MENU、下に HP と HEAL・SKILL と AMMO" loading="lazy">
+<img src="images/ex04_game_before.png" alt="Ex04 の Game ビュー、変更前。上に Readout の HUD 8 Menu 0、右上に MENU と COINS・EXP・LV・TIME の 4 行、下に HP と HEAL・SKILL と AMMO" loading="lazy">
 <figcaption>変更前。<code>HUD 8   Menu 0</code></figcaption>
 </figure>
 <figure>
@@ -367,6 +367,10 @@ details.hint[open] summary { margin-bottom: 8px; }
 </figure>
 <p class="check"><strong>確認：</strong>Readout が <code>HUD 8   Menu 0</code> から <code>HUD 4   Menu 4</code> に変わり、メニューを開くと 4 行が並び、開いている間はゲームが止まって HUD が薄くなることを確認します。</p>
 <p class="note">試しに <code>Item_HP</code> を InfoList に入れてみると、Warning に「HP is not On Demand. Keep it on the HUD.」と出ます。HP は Always の箱なので、メニューに引っ込めてはいけない、という警告です。確かめたら、<kbd>Cmd</kbd> + <kbd>Z</kbd>（Windows は <kbd>Ctrl</kbd> + <kbd>Z</kbd>）で元に戻します。</p>
+<figure>
+<img src="images/ex04_game_warning.png" alt="Ex04 の Game ビュー、HP を InfoList に移した状態。Readout は HUD 3 Menu 5、その下に赤い文字で HP is not On Demand. Keep it on the HUD.。メニューには HP 89 も並ぶ" loading="lazy">
+<figcaption>HP を InfoList に入れた状態。<code>HUD 3   Menu 5</code> になり、赤い警告が出ます</figcaption>
+</figure>
 
 <h4>メニューを開く間、HUD は押せない</h4>
 <p>メニューを開いている間、HUD は 0.4 に薄くなり、押せなくなります。メニューの後ろに HEAL などのボタンが見えていても、間違えて押してしまう心配がありません。「押し間違えない」は、受け取る要素に求められる条件の 1 つでした。</p>
@@ -412,8 +416,8 @@ details.hint[open] summary { margin-bottom: 8px; }
 <figcaption>変更前。Readout が、設定がまだだと教えています</figcaption>
 </figure>
 <figure>
-<img src="images/ex05_game_menu.png" alt="UI Toolkit のメニューが開いた状態（Ex07 の画面）。PAUSED のパネルに COINS・EXP・LV・TIME の 4 行と、RESUME・OPTIONS・TITLE の 3 つのボタン" loading="lazy">
-<figcaption>変更後。メニューが開いた状態。Ex04 と同じ見た目と動きです（画像は Ex07 の画面なので、上の Readout は Ex07 のものです）</figcaption>
+<img src="images/ex05_game_menu.png" alt="Ex05 の Game ビュー、メニューが開いた状態。上の Readout は Menu (UI Toolkit): ready rows 4 buttons 3。PAUSED のパネルに COINS・EXP・LV・TIME の 4 行と、RESUME・OPTIONS・TITLE の 3 つのボタン、後ろの HUD は薄い" loading="lazy">
+<figcaption>変更後。メニューが開いた状態。Readout は <code>ready   rows 4   buttons 3</code> で、見た目と動きは Ex04 と同じです</figcaption>
 </figure>
 </div>
 <p class="check"><strong>確認：</strong>Readout が <code>ready   rows 4   buttons 3</code> になり、MENU で UI Toolkit のメニューが開いて、見た目と動きが Ex04 と同じであることを確認します。</p>
@@ -1148,7 +1152,7 @@ public class ToolkitMenu : MonoBehaviour
 </figure>
 <div class="pair">
 <figure>
-<img src="images/ex08_game_example.png" alt="Ex08_Example の Game ビュー。レースの画面で、左下に LAP と POS、右下に SPEED、上に AUTHOR'S EXAMPLE - DO NOT SUBMIT の赤い帯" loading="lazy">
+<img src="images/ex08_game_example.png" alt="Ex08_Example の Game ビュー。レースの画面で、左下に LAP 2 / 3 と POS 3 / 8、右下に FUEL 64 % と SPEED 212 km/h、上に AUTHOR'S EXAMPLE - DO NOT SUBMIT の赤い帯" loading="lazy">
 <figcaption>作者の一例の HUD。POS と SPEED が大きく、下の隅に出ています</figcaption>
 </figure>
 <figure>
