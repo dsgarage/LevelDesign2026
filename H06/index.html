@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第6回：情報設計を画面にする</title>
+<style>
+:root {
+  --text: #1f2328;
+  --muted: #59636e;
+  --line: #d8dee4;
+  --accent: #2f6fde;
+  --code-bg: #f3f5f7;
+  --why: #e07a1f;
+  --bg: #ffffff;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+  font-size: 16.5px;
+  line-height: 1.8;
+}
+main { max-width: 760px; margin: 0 auto; padding: 40px 16px 96px; }
+header.page-head { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 28px; }
+header.page-head .series { color: var(--muted); font-size: 14px; margin: 0; }
+h1 { font-size: 30px; line-height: 1.4; margin: 6px 0 4px; }
+.date { color: var(--muted); font-size: 14px; margin: 0; }
+h2 { font-size: 24px; line-height: 1.45; margin: 64px 0 12px; padding-top: 12px; border-top: 2px solid var(--text); }
+h3 { font-size: 20px; line-height: 1.5; margin: 44px 0 6px; }
+h4 { font-size: 17px; margin: 28px 0 6px; padding-left: 12px; border-left: 4px solid var(--why); }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 16px; padding-left: 1.6em; }
+li { margin: 2px 0; }
+a { color: var(--accent); }
+code, kbd { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.9em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }
+.path { display: inline-block; max-width: 100%; margin: 0 0 12px; padding: 2px 10px; background: #1f2328; color: #f0f3f6; border-radius: 4px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.label { font-weight: bold; margin: 18px 0 4px; }
+.check { background: #eef6ee; border-left: 4px solid #2e8b57; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; }
+.check strong { color: #22693f; }
+.note { background: #f6f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 16px 0; font-size: 15.5px; }
+.download { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin: 20px 0; background: #f8fafc; }
+.download h2 { all: unset; display: block; font-weight: bold; font-size: 17px; margin-bottom: 6px; }
+figure { margin: 18px 0 24px; }
+img, video { max-width: 100%; }
+figure img, figure video { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); background: #222; }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; line-height: 1.6; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair figure { margin: 0; }
+.trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 18px 0 24px; }
+.trio figure { margin: 0; }
+@media (max-width: 560px) { .pair, .trio { grid-template-columns: 1fr; } }
+table { width: 100%; max-width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 15px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f3f5f7; }
+@media (max-width: 560px) { th, td { min-width: 6.5em; } }
+pre { max-width: 100%; background: #1f2328; color: #e6edf3; padding: 14px 16px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 12px 0 18px; }
+pre code { background: none; padding: 0; color: inherit; word-break: normal; }
+nav.toc { border: 1px solid var(--line); border-radius: 8px; padding: 12px 18px; margin: 24px 0; font-size: 15px; }
+nav.toc ol { margin: 6px 0 0; }
+/* 入力が届く流れ（キーから処理まで）を左から右へ並べる。狭い画面では折り返す */
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 20px; padding: 0; list-style: none; font-size: 14.5px; }
+.flow li { margin: 0; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: #f8fafc; }
+.flow li.arrow { border: 0; background: none; padding: 0 2px; color: var(--muted); }
+footer { margin-top: 72px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
+details.hint { border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; margin: 10px 0; background: #fafbfc; }
+details.hint summary { cursor: pointer; font-weight: bold; }
+details.hint[open] summary { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<main>
+<header class="page-head">
+<p class="series">レベルデザイン基礎 演習 H06</p>
+<h1>第6回：情報設計を画面にする</h1>
+<p class="date">2026-12-03</p>
+</header>
+
+<section class="download">
+<h2>本日の配布物</h2>
+<p><a href="H06_InfoDesign.unitypackage" download>H06_InfoDesign.unitypackage</a>（作例 Ex01〜Ex08 のシーン 9 本、入力の設定ファイル <code>H06Controls.inputactions</code>、8 本のスクリプト、UI Toolkit 用の UXML・USS・Panel Settings、SafeArea 用のスクリプト）</p>
+<p style="margin:0">前回までの <strong>DesignPrinciples2026</strong> プロジェクトをそのまま使います。取り込み方は、このページの 1 章の最初に書いています。</p>
+</section>
+
+<p>今日は、画面に出したい情報を「どれを、どの強さで、いつ見せるか」に分けて、Unity の画面に置きます。8 つの数字が全部同じ強さで並んだ HUD を三つの箱に仕分け、強さを変え、出し入れし、メニューに引っ込め、最後にボタンの大きさを親指で押せる数字に直します。メニューは、uGUI と UI Toolkit の 2 つの道具で作り、同じ調整をして、手間を比べます。</p>
+<p>同じ日の講義（D06、原理編 第6章「UI/UX の全体像と情報設計」）で聞いた話を、ここでは自分の手で再現します。章は、これまでと同じく三つの層の順に並べています。配布シーンの名前（Ex01〜Ex08）は、章の中で一緒に書いています。</p>
+
+<nav class="toc">
+<strong>目次</strong>
+<ol start="0">
+<li><a href="#ch0">はじめに：三つの層と、今日の問い</a></li>
+<li><a href="#ch1">準備：取り込み、画面の構造、三つの箱に仕分ける</a></li>
+<li><a href="#ch2">体験の層：いちばん大事な数字が読めるか</a></li>
+<li><a href="#ch3">情報の層：状況で見せる、求めたときに見せる</a></li>
+<li><a href="#ch4">見た目の層：親指で押せる大きさ</a></li>
+<li><a href="#ch5">スクリプトを読む</a></li>
+<li><a href="#ch6">やってみよう：自分の HUD とメニューを作る</a></li>
+<li><a href="#ch7">大きさと端の現場</a></li>
+<li><a href="#ch8">提出とフォーム</a></li>
+<li><a href="#ch9">まとめ</a></li>
+</ol>
+</nav>
+
+<h2 id="ch0">0. はじめに：三つの層と、今日の問い</h2>
+<p>講義 D01（原理編 第1章）では、ゲームのデザインが扱う範囲を三つの層に分けました。</p>
+<ul>
+<li><strong>体験の層</strong>：操作したときの手応えや迷いにくさ</li>
+<li><strong>情報の層</strong>：何を、どんな順番で、どれくらいの強さで見せるか</li>
+<li><strong>見た目の層</strong>：色、形、レイアウト、フォント</li>
+</ul>
+<p>前回の H05 では、プレイヤーの注意をどこへ向けるかを扱いました。今日はその続きで、画面に並べる情報そのものを設計します。問いは 1 つで、「プレイヤーに見てほしい順番を、どうやって画面で表現するか」です。</p>
+<p>講義 D06 で聞いた言葉のうち、今日の作例に出てくるものを先に並べます。</p>
+<table>
+<tr><th>言葉</th><th>意味</th><th>今日の作例</th></tr>
+<tr><td>HUD（Heads-Up Display）</td><td>プレイ中、常時表示される情報群。体力ゲージや弾数など</td><td>Ex01〜Ex04</td></tr>
+<tr><td>三つの箱</td><td>出したい情報を、「死ぬ前に見る」「行動を選ぶために見る」「あとで確認できればいい」に仕分ける</td><td>Ex01・Ex08</td></tr>
+<tr><td>優先順位をつける四つの手段</td><td>サイズ・位置・色・余白。大事なものほど、大きく、目立つ位置に、強い色で、広い余白で出す</td><td>Ex02</td></tr>
+<tr><td>状況で見せる</td><td>行動を選ぶための情報は、その状況のときだけ出す</td><td>Ex03</td></tr>
+<tr><td>求めたときに見せる</td><td>あとで確認できればいい情報は、メニューに引っ込める</td><td>Ex04・Ex05</td></tr>
+<tr><td>受け取る要素の大きさ</td><td>指で押すものは、Apple は 44×44 ポイント以上、Android（Material）は 48×48 dp 以上が目安</td><td>Ex06・Ex07</td></tr>
+<tr><td>セーフエリア</td><td>ノッチや角丸で切れるかもしれない端を避けた、安全な枠。操作する UI は内側に置く</td><td>全シーン</td></tr>
+<tr><td>定石は学習資産</td><td>プレイヤーは他のゲームで覚えた「だいたいここにあるはず」を持っている</td><td>Ex08</td></tr>
+</table>
+<p class="note">配布シーンの Ex 番号は、授業の都合で付けています。このページの章は、理解の順に並べ替えてあります（準備に Ex01、体験の層に Ex02、情報の層に Ex03〜Ex05、見た目の層に Ex06・Ex07、最後に Ex08）。今日は、層の順と Ex 番号の順がそろっています。</p>
+
+<h2 id="ch1">1. 準備：取り込み、画面の構造、三つの箱に仕分ける</h2>
+<p>層の話に入る前に、配布物を取り込み、画面がどういう入れ物の中に作られているかを確かめます。そのあと、最初の作例で、全部が同じ強さで出ている HUD の情報を、三つの箱に仕分けます。</p>
+
+<h3>配布物を取り込む</h3>
+<p>配布の unitypackage を、H01 で作った DesignPrinciples2026 プロジェクト（Universal 3D のテンプレート）に取り込みます。H05 と同じ手順です。</p>
+<p class="label">手順</p>
+<ol>
+<li>Classroom の課題から <code>H06_InfoDesign.unitypackage</code> をダウンロードします</li>
+<li>Unity で DesignPrinciples2026 プロジェクトを開きます</li>
+<li>メニューバーの <strong>Assets → Import Package → Custom Package...</strong> をクリックします</li>
+<li>開いたウィンドウで、ダウンロードした <code>H06_InfoDesign.unitypackage</code> を選んで開きます</li>
+<li>取り込む中身の一覧が出たら、すべてにチェックが入っていることを確かめ、そのまま右下の <strong>Import</strong> をクリックします（H02 の SafeAreaRoot.cs も一覧に入っています。H02 を取り込み済みの人は、同じファイルです）</li>
+<li>Project ウィンドウで <code>Assets/Lessons/H06_InfoDesign</code> を開き、Editor・Scenes・Scripts・UI の 4 つのフォルダがあることを確かめます。さらに <code>UI</code> フォルダを開き、<code>PauseMenu</code>（UXML）、<code>PauseMenu</code>（USS）、<code>H06PanelSettings</code> があることを確かめます</li>
+</ol>
+<figure>
+<img src="images/ed00_project_ui_c.png" alt="Project ウィンドウ。Assets/Lessons/H06_InfoDesign の中に、Editor・Scenes・Scripts・UI の 4 つのフォルダと H06Controls がある" loading="lazy">
+<figcaption>取り込んだ後の Project ウィンドウ。<code>Assets/Lessons/H06_InfoDesign</code> に、Editor・Scenes・Scripts・UI の 4 つのフォルダと入力の設定ファイル（H06Controls）が入っています</figcaption>
+</figure>
+<p class="check"><strong>確認：</strong>Project ウィンドウの <code>Assets/Lessons/H06_InfoDesign/Scenes</code> に Ex01_SortInfo から Ex08_Example までの 9 つのシーンがあり、<code>UI</code> フォルダに PauseMenu と H06PanelSettings があることを確認します。</p>
+<p class="note">シーンを開いて文字が出ないときは、TextMeshPro の部品が足りていません。TMP Importer のウィンドウが出たら <strong>Import TMP Essentials</strong> をクリックします（H04・H05 で済ませていれば不要です）。</p>
+
+<h3>画面は、セーフエリアの中に作ってある</h3>
+<p>今日の作例は、どのシーンも同じ入れ物の中に作ってあります。H02 で作った SafeArea の考え方です。操作するボタンも文字も、端が切れるかもしれない場所には置かず、SafeArea という入れ物の子にしてあります。</p>
+<ul>
+<li><strong>uGUI</strong>：Hierarchy の <code>Canvas → SafeArea</code> の下に、HUD・Controls（ボタン）・MenuUgui が入っています。SafeArea に付いた <code>SafeAreaRoot</code> が、端末のセーフエリアに合わせて大きさを決めます</li>
+<li><strong>UI Toolkit</strong>：メニューの UXML の中で、パネルを <code>SafeAreaRoot</code>（Dsgarage.UI）という部品が包んでいます。暗幕だけは全画面に広げ、操作する部分はセーフエリアの内側に置いています</li>
+</ul>
+<p>H02 の <code>SafeAreaRoot</code> は uGUI 用、今日の UI Toolkit 用は別のクラスです。同じ役目を、道具ごとに書き分けています。</p>
+
+<h3>8 つの情報を、三つの箱に仕分ける</h3>
+<p class="path">Assets/Lessons/H06_InfoDesign/Scenes/Ex01_SortInfo.unity ／ Canvas / SafeArea / HUD</p>
+<p>ゲームを始めたら、画面の左上に HP・AMMO・SKILL・ENEMY・COINS・EXP・LEVEL・TIME の 8 つが、全部同じ大きさ・同じ色で並んでいます。どれが「いま見ないと死ぬ数字」で、どれが「あとで見れば足りる数字」なのか、画面からは分かりません。まず、8 つを三つの箱に仕分けます。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>InfoItem.cs：HUD の項目 1 つに付く部品です。Inspector の <strong>Tier</strong> に、その項目が入る箱を持ちます（Always / Situational / On Demand）</li>
+<li>Tier：<strong>Always</strong> は死ぬ前に見る（常に見せる）、<strong>Situational</strong> は行動を選ぶために見る（状況で見せる）、<strong>On Demand</strong> はあとで確認できればいい（求めたときに見せる）です</li>
+<li>TierBoard.cs：Tier を数えて、Readout に「Always 8   Situational 0   On Demand 0」のように出します。Always が 4 つ以上だと、赤い警告が出ます</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex01_SortInfo</code> をダブルクリックして開きます</li>
+<li>Play ボタンを押して、上の Readout が <code>Always 8   Situational 0   On Demand 0</code> で、赤い警告が出ていることを見て、もう一度押して止めます</li>
+<li>Hierarchy で <code>Canvas</code>、<code>SafeArea</code>、<code>HUD</code> の左の三角を順にクリックして開きます</li>
+<li><code>Item_HP</code> をクリックし、Inspector の <strong>Info Item</strong> の <strong>Tier</strong> が <code>Always</code> になっていることを確かめます</li>
+<li>8 つの項目それぞれの Tier を、下の表のとおりに選び直します</li>
+<li>Play ボタンを押して、Readout の数と、文字の色が箱ごとに変わることを見て、止めます</li>
+</ol>
+<figure>
+<img src="images/ed01_infoitem_inspector_c.png" alt="Item_HP の Inspector。Info Item (Script) の Script、Tier（Always）、Kind（Hp）、Caption（HP）、Sim（Game）、Text（Item_HP）、Danger Color のチェック" loading="lazy">
+<figcaption>Info Item の Inspector（Item_HP）。Tier の欄で、項目の入る箱を選びます</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ex01_game_flat.png" alt="Ex01 の Game ビュー。8 つの項目が全部白い同じ大きさで左に縦に並び、上に Always 8 Situational 0 On Demand 0 と赤い警告" loading="lazy">
+<figcaption>変更前。8 つとも Always で、全部が白く同じ強さです。赤い警告が出ます</figcaption>
+</figure>
+<figure>
+<img src="images/ex01_game_sorted.png" alt="Ex01 の Game ビュー。Tier を仕分けた後、HP と AMMO は白、SKILL と ENEMY は黄、COINS・EXP・LEVEL・TIME は灰色で、上に Always 2 Situational 2 On Demand 4" loading="lazy">
+<figcaption>変更後。箱ごとに文字の色が変わります（白・黄・灰）</figcaption>
+</figure>
+</div>
+<table>
+<tr><th>項目</th><th>入れる箱（例）</th><th>理由</th></tr>
+<tr><td>HP</td><td>Always</td><td>0 になったら終わり。いつも見ていたい</td></tr>
+<tr><td>AMMO</td><td>Always</td><td>撃ち続ける間、残りを知っていたい</td></tr>
+<tr><td>SKILL</td><td>Situational</td><td>使った直後の待ち時間だけ見られればよい</td></tr>
+<tr><td>ENEMY</td><td>Situational</td><td>敵が近くにいるときだけ要る</td></tr>
+<tr><td>COINS・EXP・LEVEL・TIME</td><td>On Demand</td><td>戦いの最中には要らない。確かめたいときに見られればよい</td></tr>
+</table>
+<p class="check"><strong>確認：</strong>Play すると Readout が <code>Always 2   Situational 2   On Demand 4</code> になり、赤い警告が消えて、箱ごとに文字の色が変わることを確認します。表は一つの例です。自分で違う仕分けにして、Always が 3 つ以下で収まっているかを見るのも、よい練習です。</p>
+
+<h4>一つ目の箱は、数個で足りる</h4>
+<p>講義では、仕分けると一つ目の箱には、たいてい数個しか残らないと聞きました。それが正常な状態で、十個を超えるなら、情報の側ではなくゲームデザインの側に問題があると考えます。選択肢が増えるほど、決めるまでの時間が延びるとされています（ヒックの法則）。Always が 4 つ以上で警告が出る作例は、この目安を体で確かめるための仕掛けです。</p>
+<p>ここで決めた箱は、このあとの作例で使います。Ex02 は一つ目の箱を目立たせ、Ex03 は二つ目の箱を状況のときだけ見せ、Ex04・Ex05 は三つ目の箱をメニューに引っ込めます。</p>
+
+<h2 id="ch2">2. 体験の層：いちばん大事な数字が読めるか</h2>
+<p>HP が 25 まで減った。急いで回復したいのに、HP の文字は COINS や TIME と同じ大きさ・同じ白で、左上の 8 行の中から探さなければならない。プレイヤーが困る場面は、ここから始まります。この章では、困り具合を「HP が 30 未満になってから、回復ボタンを押すまでの秒数」という数字にして、強さを変えたときにどう動くかを比べます。</p>
+
+<h3>全部が同じ強さの HUD と、優先順位つきの HUD を比べる</h3>
+<p class="path">Assets/Lessons/H06_InfoDesign/Scenes/Ex02_FlatVsPriority.unity ／ Canvas / SafeArea / HUD</p>
+<p>前の作例で決めた箱は、Tier が推奨値（2 / 2 / 4）で保存されています。今度は、その箱の順番を、見た目の強さで表します。部品も並びも同じまま、変えるのは位置・大きさ・文字の大きさ・色だけです。HP が 30 未満になった瞬間に H キー（または HEAL ボタン）を押す反応を、5 回測ります。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>HudStyle.cs：HUD の見た目を、フラット（全部同じ強さ）と優先順位つきで切り替えます。Inspector の <strong>Prioritized</strong> のチェックが切り替えです</li>
+<li>GameSim.cs：HP などの値を作る、小さなゲームの代わりです。この作例では、2〜5 秒おきに HP を 25 まで落とし、押すまでの秒数を測ります</li>
+<li>HEAL ボタン：画面の下の中央にあります。H キーでも同じです</li>
+<li>Avg：自分が押すまでにかかった秒数の平均です。1 回目は練習なので入りません。5 秒押さなければ 5.00 秒として数え、次へ進みます</li>
+<li>Miss：HP が 30 以上のときに押してしまった回数です</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex02_FlatVsPriority</code> をダブルクリックして開きます</li>
+<li>Play ボタンを押し、Game ビューを 1 回クリックします（キーが届く状態になります）</li>
+<li>HP が 30 未満（<code>HP 25</code> と出たとき）になったら、<kbd>H</kbd> キーを押します。練習 1 回と本番 5 回を行います</li>
+<li>上の Readout の Avg の数字（例：<code>Flat   Done   Avg 1.20 s   Miss 0</code>）を書き留めます</li>
+<li>Play を止めずに、Hierarchy で <code>HUD</code> をクリックします</li>
+<li>Inspector の <strong>Hud Style</strong> の <strong>Prioritized</strong> にチェックを入れます。Readout が <code>Priority   Practice</code> に戻り、HUD の見た目が変わります</li>
+<li>もう一度、練習 1 回と本番 5 回を行い、Avg を書き留めます</li>
+<li>Play ボタンを押して止めます</li>
+</ol>
+<figure>
+<img src="images/ed02_hudstyle_inspector_c.png" alt="HUD の Inspector。Canvas Group と Hud Style (Script)。Prioritized のチェックはオフで、Items・Flat・Priority の配列がどれも 8 個" loading="lazy">
+<figcaption>HUD の Hud Style。Prioritized のチェックだけを切り替えます</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ex02_game_flat_danger.png" alt="Ex02 の Game ビュー、フラット。HP 25 は左上の縦並びの 1 行目で、ほかの行と同じ白と同じ大きさ" loading="lazy">
+<figcaption>フラット。HP 25 は、左上の 32px の 1 行です。ほかの行と同じ強さです</figcaption>
+</figure>
+<figure>
+<img src="images/ex02_game_priority_danger.png" alt="Ex02 の Game ビュー、優先順位つき。HP 25 が左下に大きな赤い文字で出ている" loading="lazy">
+<figcaption>優先順位つき。HP 25 は、左下の 80px で、赤い文字です</figcaption>
+</figure>
+</div>
+<figure>
+<video controls muted loop playsinline preload="metadata" src="videos/ex02_flat_vs_priority.mp4" title="フラットと優先順位つきで、HP が 30 未満になったときの見え方を比べる"></video>
+<figcaption>フラットと優先順位つきの見え方の違いです（動画は無音です）</figcaption>
+</figure>
+<table>
+<tr><th>Prioritized</th><th>HP の見え方</th><th>Avg（自分の値を書く）</th></tr>
+<tr><td>オフ（フラット）</td><td>左上の 32px の行、白</td><td>（<code>n.nn</code> s）</td></tr>
+<tr><td>オン（優先順位つき）</td><td>左下の 80px、30 未満で赤</td><td>（<code>n.nn</code> s）</td></tr>
+</table>
+<p class="check"><strong>確認：</strong>5 回測った Avg が、オンのほうが小さくなることを確認します。下がらなかった人は、その数字をそのまま書き留めておきます。Avg は人によって、運によっても変わります。</p>
+
+<h4>変えたのは、サイズ・位置・色だけ</h4>
+<p>2 つの HUD は、部品も並びも同じです。優先順位をつける四つの手段（サイズ・位置・色・余白）のうち、ここでは HP を大きく（32 → 80px）、目立つ位置（左下）に、強い色（赤）で出しました。そのぶん COINS や TIME は 26px の小さな灰色にして、右上に寄せています。強調は、まわりを静かにするほど効きます。</p>
+<p>順番を決めていない画面は、磨いてもフラットのままです。まず順番を決め、見た目はそのあとです。Ex01 で仕分けたことが、ここで役に立ちました。</p>
+
+<h2 id="ch3">3. 情報の層：状況で見せる、求めたときに見せる</h2>
+<p>敵がいない探索中なのに、画面の上に「ENEMY HP --」が出ている。スキルが使える状態なのに、待ち時間の欄が居座っている。いま要らない情報は、画面を騒がしくするだけです。この章では、二つ目の箱を状況のときだけ見せ、三つ目の箱をメニューに引っ込めます。メニューは、uGUI と UI Toolkit の両方で作ります。</p>
+
+<h3>状況のときだけ見せる（Show When）</h3>
+<p class="path">Assets/Lessons/H06_InfoDesign/Scenes/Ex03_ShowWhen.unity ／ Canvas / SafeArea / HUD / Item_SKILL・Item_ENEMY</p>
+<p>前の作例の優先順位つき HUD のまま、二つ目の箱（SKILL と ENEMY）だけを出し入れします。SKILL は、スキルを使った後の 3 秒だけ出します。ENEMY は、敵が近いときだけ出します。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>ShowWhen.cs：項目に付けると、条件が成り立つ間だけ見せます（0.15 秒の ease-out で出入りします）。付けると CanvasGroup も一緒に付きます</li>
+<li>Condition：<strong>Skill Cooling</strong> はスキルの待ち時間の間、<strong>Enemy Near</strong> は敵が近い間です</li>
+<li>HudCounter.cs：いま見えている項目の数を、Readout に <code>On screen 8 / 8</code> のように出します</li>
+<li>SKILL ボタン：画面の下にあります。<kbd>Q</kbd> キーでも同じで、押すと待ち時間が 3 秒始まります。敵は 4 秒ごとに、遠い・近いが入れ替わります</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex03_ShowWhen</code> をダブルクリックして開きます</li>
+<li>Play ボタンを押して、Readout が <code>On screen 8 / 8</code> であることを見て、止めます</li>
+<li>Hierarchy で <code>Canvas → SafeArea → HUD</code> を開き、<code>Item_SKILL</code> をクリックします</li>
+<li>Inspector の <strong>Add Component</strong> をクリックし、検索欄に <code>Show When</code> と入力して、出てきた <strong>Show When</strong> をクリックします。Condition は <code>Skill Cooling</code> のままにします</li>
+<li><code>Item_ENEMY</code> をクリックし、同じように <strong>Show When</strong> を付けます</li>
+<li><code>Item_ENEMY</code> の Show When で、<strong>Condition</strong> を <code>Enemy Near</code> に変えます</li>
+<li>Play ボタンを押し、Game ビューを 1 回クリックします</li>
+<li>Readout の数を見ます。<kbd>Q</kbd> を押して、SKILL が 3 秒だけ出ることを見ます。敵が近づく（4 秒ごと）と、ENEMY が出ます</li>
+</ol>
+<figure>
+<img src="images/ed03_showwhen_inspector_c.png" alt="Item_SKILL の Inspector。Info Item の下に Canvas Group（Alpha 1）、その下に Show When (Script)。Condition が Skill Cooling、Fade が 0.15" loading="lazy">
+<figcaption>Show When を付けた Item_SKILL。Canvas Group も一緒に付き、Condition は Skill Cooling、Fade は 0.15 です。Item_ENEMY では Condition を Enemy Near にします</figcaption>
+</figure>
+<div class="trio">
+<figure>
+<img src="images/ex03_game_all.png" alt="Ex03 の Game ビュー、変更前。HUD の 8 項目がすべて見え、Readout は On screen 8 / 8" loading="lazy">
+<figcaption>変更前。<code>On screen 8 / 8</code>。8 つとも出ています</figcaption>
+</figure>
+<figure>
+<img src="images/ex03_game_idle.png" alt="Ex03 の Game ビュー、Show When を付けた後の待機中。SKILL と ENEMY が消え、Readout は On screen 6 / 8" loading="lazy">
+<figcaption>変更後の待機中。<code>On screen 6 / 8</code>。SKILL と ENEMY が消えます</figcaption>
+</figure>
+<figure>
+<img src="images/ex03_game_enemy.png" alt="Ex03 の Game ビュー、敵が近づいた直後。ENEMY HP 95 の文字が薄く出始めている。Readout は On screen 6 / 8" loading="lazy">
+<figcaption>敵が近づいたところ。ENEMY が 0.15 秒かけて出てきます。出きると <code>On screen 7 / 8</code> になります（この画像は出始めの瞬間です）</figcaption>
+</figure>
+</div>
+<figure>
+<video controls muted loop playsinline preload="metadata" src="videos/ex03_showwhen.mp4" title="Q を押すと SKILL が 3 秒だけ出て、敵が近いと ENEMY が出る"></video>
+<figcaption><kbd>Q</kbd> を押す、敵が出入りする様子です（動画は無音です）</figcaption>
+</figure>
+<table>
+<tr><th>状態</th><th>On screen</th></tr>
+<tr><td>変更前（Show When なし）</td><td>8 / 8</td></tr>
+<tr><td>変更後、待機中</td><td>6 / 8</td></tr>
+<tr><td><kbd>Q</kbd> を押した後の 3 秒</td><td>7 / 8（SKILL が出る）</td></tr>
+<tr><td>敵が近いとき</td><td>7 / 8（ENEMY が出る）</td></tr>
+</table>
+<p class="check"><strong>確認：</strong>待機中の Readout が <code>On screen 6 / 8</code> になり、SKILL は <kbd>Q</kbd> を押した後の 3 秒だけ、ENEMY は 4 秒ごとに出入りすることを確認します。</p>
+
+<h4>出し入れは、ゆっくり、止まっていても動く</h4>
+<p>瞬間的に出ると、画面の隅で急に何かが現れて目を引きます。そのため、0.15 秒の ease-out（最初が速く、終わりが遅い動き）で出入りさせています。このフェードは、<code>Time.unscaledDeltaTime</code>（ゲームを止めても進む時間）で動かしています。次のメニューで、ゲームを止めている間も動きが止まらないようにするためです。</p>
+
+<h3>あとで見る数字を、メニューに引っ込める（uGUI）</h3>
+<p class="path">Assets/Lessons/H06_InfoDesign/Scenes/Ex04_MenuUgui.unity ／ Canvas / SafeArea / MenuUgui / Panel / InfoList</p>
+<p>前の作例の完成形（Show When 付き）から、三つ目の箱（COINS・EXP・LEVEL・TIME）を、メニューへ移します。メニューは MENU ボタン（または <kbd>Esc</kbd>・<kbd>M</kbd> キー）で開き、RESUME で閉じます。三つ目の箱は、戦っている最中に要らないので、HUD から外します。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>UguiMenu.cs：メニューを開閉します。開いている間はゲームを止め（<code>Time.timeScale</code> は変えません）、HUD を薄くして押せなくします</li>
+<li>InfoList：メニューの中の、情報の一覧の入れ物です。Vertical Layout Group が付いていて、子を入れると自動で縦に並びます</li>
+<li>HudCounter.cs：Readout に、HUD に残っている数と、メニューに移した数を <code>HUD 8   Menu 0</code> のように出します</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex04_MenuUgui</code> をダブルクリックして開きます</li>
+<li>Hierarchy で <code>Canvas → SafeArea → MenuUgui → Panel → InfoList</code> の三角を順に開きます（MenuUgui は非アクティブで灰色ですが、そのまま操作できます）</li>
+<li>同じく <code>Canvas → SafeArea → HUD</code> を開き、<code>Item_COINS</code> をクリックします</li>
+<li><kbd>Cmd</kbd>（Windows は <kbd>Ctrl</kbd>）を押しながら、<code>Item_EXP</code>、<code>Item_LEVEL</code>、<code>Item_TIME</code> もクリックして、4 つとも選びます</li>
+<li>選んだ 4 つのどれかをドラッグして、<code>InfoList</code> の上にドロップします</li>
+<li>Play ボタンを押し、Readout が <code>HUD 4   Menu 4</code> になっていることを見ます</li>
+<li>MENU ボタンをクリック（または <kbd>Esc</kbd>）して、メニューを開きます</li>
+<li>RESUME ボタンをクリックして閉じ、Play ボタンを押して止めます</li>
+</ol>
+<figure>
+<img src="images/ed04_hierarchy_before_c.png" alt="Hierarchy。HUD の下に Item_HP から Item_TIME の 8 つが並び、MenuUgui（灰色）の Panel の下の InfoList は空" loading="lazy">
+<figcaption>変更前。8 つの項目が HUD の下にあり、InfoList は空です（MenuUgui は非アクティブなので灰色です）</figcaption>
+</figure>
+<figure>
+<img src="images/ed04_hierarchy_after_c.png" alt="Hierarchy。HUD の下に Item_HP・Item_AMMO・Item_SKILL・Item_ENEMY の 4 つ。InfoList の下に Item_COINS・Item_EXP・Item_LEVEL・Item_TIME" loading="lazy">
+<figcaption>変更後。4 つが InfoList の子になりました</figcaption>
+</figure>
+<figure>
+<img src="images/ed04_infolist_vlg_c.png" alt="InfoList の Inspector。Vertical Layout Group の Spacing が 4、Child Alignment が Upper Center、Control Child Size の Width と Height、Child Force Expand の Width にチェック" loading="lazy">
+<figcaption>InfoList の Vertical Layout Group。子を入れると、これが縦に並べます（Spacing は 4 です）</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ex04_game_before.png" alt="Ex04 の Game ビュー、変更前。上に Readout の HUD 8 Menu 0、右上に MENU、下に HP と HEAL・SKILL と AMMO" loading="lazy">
+<figcaption>変更前。<code>HUD 8   Menu 0</code></figcaption>
+</figure>
+<figure>
+<img src="images/ex04_game_hud_after.png" alt="Ex04 の Game ビュー、変更後。HUD に 4 項目、Readout は HUD 4 Menu 4" loading="lazy">
+<figcaption>変更後。<code>HUD 4   Menu 4</code>。戦いの画面がすっきりします</figcaption>
+</figure>
+</div>
+<figure>
+<img src="images/ex04_game_menu.png" alt="Ex04 の Game ビュー、メニューが開いた状態。中央に PAUSED のパネルと COINS・EXP・LV・TIME の 4 行、RESUME・OPTIONS・TITLE の 3 つのボタン。後ろの HUD は薄い" loading="lazy">
+<figcaption>メニューが開いた状態。4 行が自動で並び、後ろの HUD は薄くなります</figcaption>
+</figure>
+<figure>
+<video controls muted loop playsinline preload="metadata" src="videos/ex04_menu.mp4" title="MENU を押してメニューが開き、RESUME で閉じる"></video>
+<figcaption>MENU で開き、RESUME で閉じます（動画は無音です）</figcaption>
+</figure>
+<p class="check"><strong>確認：</strong>Readout が <code>HUD 8   Menu 0</code> から <code>HUD 4   Menu 4</code> に変わり、メニューを開くと 4 行が並び、開いている間はゲームが止まって HUD が薄くなることを確認します。</p>
+<p class="note">試しに <code>Item_HP</code> を InfoList に入れてみると、Warning に「HP is not On Demand. Keep it on the HUD.」と出ます。HP は Always の箱なので、メニューに引っ込めてはいけない、という警告です。確かめたら、<kbd>Cmd</kbd> + <kbd>Z</kbd>（Windows は <kbd>Ctrl</kbd> + <kbd>Z</kbd>）で元に戻します。</p>
+
+<h4>メニューを開く間、HUD は押せない</h4>
+<p>メニューを開いている間、HUD は 0.4 に薄くなり、押せなくなります。メニューの後ろに HEAL などのボタンが見えていても、間違えて押してしまう心配がありません。「押し間違えない」は、受け取る要素に求められる条件の 1 つでした。</p>
+
+<h3>同じメニューを UI Toolkit で作る</h3>
+<p class="path">Assets/Lessons/H06_InfoDesign/Scenes/Ex05_MenuToolkit.unity ／ MenuToolkit</p>
+<p>前の作例のメニューを、今度は UI Toolkit で作ります。HUD の 4 項目と、メニューの見た目と動きは、前の作例と同じです。違うのは、メニューの作り方です。uGUI は Hierarchy に部品を並べましたが、UI Toolkit は、構造を書く UXML、見た目を書く USS、画面への当て方を決める Panel Settings の 3 つの部品を組み合わせます。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>UXML（<code>PauseMenu.uxml</code>）：メニューの構造（どの部品がどの入れ物の中にあるか）を書いたファイルです。Web の HTML に近い役目です</li>
+<li>USS（<code>PauseMenu.uss</code>）：見た目（大きさ・色・余白）を書いたファイルです。Web の CSS に近い役目です</li>
+<li>Panel Settings（<code>H06PanelSettings</code>）：UI Toolkit の画面を、どう画面に当てるか（基準の解像度・拡縮のしかた）を決めるアセットです。uGUI の Canvas Scaler にあたります。今日は、uGUI と同じ 1920x1080・Match 0.5 にそろえてあるので、同じ数字で比べられます</li>
+<li>UI Document：UXML と Panel Settings を、シーンの GameObject に結び付ける部品です。MenuToolkit に付いています</li>
+<li>ToolkitMenu.cs：UI Document のメニューを開閉します。動きは UguiMenu と同じです</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex05_MenuToolkit</code> をダブルクリックして開きます</li>
+<li>Play ボタンを押し、Readout が <code>Menu (UI Toolkit): set Source Asset and Panel Settings</code> になっていること（まだメニューの部品が結び付いていないこと）を見て、止めます</li>
+<li>Hierarchy で <code>MenuToolkit</code> をクリックします</li>
+<li>Inspector の <strong>UI Document</strong> の <strong>Source Asset</strong> の右の丸をクリックし、出てきた一覧から <code>PauseMenu</code> を選びます</li>
+<li><strong>Panel Settings</strong> の右の丸をクリックし、<code>H06PanelSettings</code> を選びます</li>
+<li>Play ボタンを押し、Readout が <code>Menu (UI Toolkit): ready   rows 4   buttons 3</code> になることを見ます</li>
+<li>MENU ボタンをクリックしてメニューを開き、RESUME で閉じて、Play を止めます</li>
+</ol>
+<div class="pair">
+<figure>
+<img src="images/ed05_uidocument_empty_c.png" alt="MenuToolkit の Inspector の UI Document。Panel Settings と Source Asset が None で、設定を促す警告が出ている" loading="lazy">
+<figcaption>変更前。Panel Settings と Source Asset が空で、警告が出ています</figcaption>
+</figure>
+<figure>
+<img src="images/ed05_uidocument_set_c.png" alt="MenuToolkit の Inspector の UI Document。Panel Settings が H06PanelSettings、Source Asset が PauseMenu" loading="lazy">
+<figcaption>変更後。H06PanelSettings と PauseMenu が入っています</figcaption>
+</figure>
+</div>
+<figure>
+<img src="images/ed05_panelsettings_inspector_c.png" alt="H06PanelSettings の Inspector。Theme Style Sheet が H06Theme、Scale Mode が Scale With Screen Size、Reference Resolution が X 1920 Y 1080、Screen Match Mode が Match Width Or Height、Match が 0.5" loading="lazy">
+<figcaption>H06PanelSettings の中身。Scale With Screen Size・1920x1080・Match 0.5 は、uGUI の Canvas Scaler と同じ数字にそろえてあります</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ex05_game_notset.png" alt="Ex05 の Game ビュー、変更前。Readout に Menu (UI Toolkit): set Source Asset and Panel Settings" loading="lazy">
+<figcaption>変更前。Readout が、設定がまだだと教えています</figcaption>
+</figure>
+<figure>
+<img src="images/ex05_game_menu.png" alt="UI Toolkit のメニューが開いた状態（Ex07 の画面）。PAUSED のパネルに COINS・EXP・LV・TIME の 4 行と、RESUME・OPTIONS・TITLE の 3 つのボタン" loading="lazy">
+<figcaption>変更後。メニューが開いた状態。Ex04 と同じ見た目と動きです（画像は Ex07 の画面なので、上の Readout は Ex07 のものです）</figcaption>
+</figure>
+</div>
+<p class="check"><strong>確認：</strong>Readout が <code>ready   rows 4   buttons 3</code> になり、MENU で UI Toolkit のメニューが開いて、見た目と動きが Ex04 と同じであることを確認します。</p>
+
+<h4>普段の作り方と、今日の作り方</h4>
+<p>今日は、Source Asset と Panel Settings を自分で入れる形にしました。UI Toolkit の仕組みを分けて見るためです。普段は、メニューバーの <strong>GameObject → UI Toolkit → UI Document</strong> をクリックすると、UI Document の付いた GameObject が作られ、Panel Settings とテーマの設定が <code>Assets/UI Toolkit</code> の下に自動で作られます。<!-- ★ 実画面で確定 -->テーマの設定がないと、「No Theme Style Sheet set to PanelSettings」という警告が出るので、今日の配布物には、テーマ（<code>H06Theme.tss</code>）まで入れてあります。</p>
+<p class="note">このプロジェクトの入力は Input System だけにしてあります。UI Toolkit を使うときも、シーンに EventSystem と Input System UI Input Module を置いておくと、旧 Input Manager の警告が出ません。配布のシーンには、すでに置いてあります。</p>
+
+<h2 id="ch4">4. 見た目の層：親指で押せる大きさ</h2>
+<p>メニューを開いた。RESUME を押そうとしたら、隣の OPTIONS を押してしまった。ボタンが小さく、間もくっついているからです。受け取る要素は、押し間違えないことが大事でした。この章では、メニューのボタンの高さと間隔を直して、親指で押せる大きさにします。同じ直しを、uGUI と UI Toolkit の両方でやって、手数を比べます。</p>
+
+<h3>画面の数字を、iPhone の大きさで読む</h3>
+<p>今日の画面は、Game ビュー 1920x1080 を基準に作ってあります。uGUI の 1 単位も、UI Toolkit の 1px も、同じ大きさです。この数字が、iPhone 15 を横に持ったとき（852x393 ポイント）に何ポイントになるかを、Readout に出しています。1 単位は約 0.4 ポイントです。</p>
+<table>
+<tr><th>画面の数字（px）</th><th>iPhone 15 横持ち（ポイント）</th><th>Apple の目安 44 ポイント</th></tr>
+<tr><td>60</td><td>約 24</td><td>足りない</td></tr>
+<tr><td>110</td><td>約 44</td><td>ちょうど</td></tr>
+<tr><td>120</td><td>約 48</td><td>足りる</td></tr>
+</table>
+<p>これまでの作例のメニューのボタン（RESUME・OPTIONS・TITLE）は、わざと 60px（約 24 ポイント）にしてあります。講義で聞いた、「親指で押せる大きさ」に足りない状態を、数字で体験するためです。HUD の HEAL・SKILL・MENU のボタンは、最初から 120px 以上です。</p>
+
+<h3>uGUI のメニューのボタンを大きくする</h3>
+<p class="path">Assets/Lessons/H06_InfoDesign/Scenes/Ex06_AdjustUgui.unity ／ Canvas / SafeArea / MenuUgui / Panel / Buttons</p>
+<p>Ex04 の完成形のメニューが、最初から開いた状態になっています。ボタンの高さを 60 から 120 に、ボタンの間隔を 8 から 24 に変えます。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>Vertical Layout Group の <strong>Spacing</strong>：子を縦に並べるときの間隔です。Buttons に付いています</li>
+<li>Layout Element の <strong>Preferred Height</strong>：その部品の、望ましい高さです。RESUME・OPTIONS・TITLE に 1 つずつ付いています</li>
+<li>Readout：<code>Button 60 px (iPhone 15: 24 pt)   Gap 8 px</code> のように、いまの高さと間隔を出します</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex06_AdjustUgui</code> をダブルクリックして開き、Game ビューの Readout が <code>Button 60 px (iPhone 15: 24 pt)   Gap 8 px</code> であることを確かめます</li>
+<li>Hierarchy で <code>Canvas → SafeArea → MenuUgui → Panel</code> を開き、<code>Buttons</code> をクリックします</li>
+<li>Inspector の <strong>Vertical Layout Group</strong> の <strong>Spacing</strong> に <code>24</code> を入力し、<kbd>Enter</kbd> を押します</li>
+<li>Hierarchy で <code>Buttons</code> の左の三角を開き、<code>RESUME</code> をクリックします</li>
+<li><kbd>Cmd</kbd>（Windows は <kbd>Ctrl</kbd>）を押しながら、<code>OPTIONS</code> と <code>TITLE</code> もクリックして、3 つとも選びます</li>
+<li>Inspector の <strong>Layout Element</strong> の <strong>Preferred Height</strong> に <code>120</code> を入力し、<kbd>Enter</kbd> を押します（3 つ同時に変わります）</li>
+<li>Play ボタンを押し、Readout を見て、止めます</li>
+</ol>
+<figure>
+<img src="images/ed06_vlg_spacing_c.png" alt="Buttons の Inspector。Vertical Layout Group の Spacing が 8" loading="lazy">
+<figcaption>Buttons の Vertical Layout Group。Spacing は 8 で、ここを 24 にします</figcaption>
+</figure>
+<figure>
+<img src="images/ed06_layoutelement_multi_c.png" alt="RESUME・OPTIONS・TITLE の 3 つを選んだ Inspector（名前の横に (3)）。Layout Element の Preferred Height にチェックがあり、値は 60" loading="lazy">
+<figcaption>3 つを同時に選んだ Layout Element。Preferred Height は 60 で、ここを 120 にします。入力は 1 回で済みます</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ex06_game_before.png" alt="Ex06 の Game ビュー、変更前。小さなボタン 3 つが詰まって並び、Readout は Button 60 px (iPhone 15: 24 pt) Gap 8 px" loading="lazy">
+<figcaption>変更前。<code>Button 60 px (iPhone 15: 24 pt)   Gap 8 px</code></figcaption>
+</figure>
+<figure>
+<img src="images/ex06_game_after.png" alt="Ex06 の Game ビュー、変更後。大きなボタン 3 つが間を空けて並び、Readout は Button 120 px (iPhone 15: 48 pt) Gap 24 px" loading="lazy">
+<figcaption>変更後。<code>Button 120 px (iPhone 15: 48 pt)   Gap 24 px</code></figcaption>
+</figure>
+</div>
+<table>
+<tr><th></th><th>高さ</th><th>iPhone 15（ポイント）</th><th>間隔</th></tr>
+<tr><td>変更前</td><td>60 px</td><td>24 pt</td><td>8 px</td></tr>
+<tr><td>変更後</td><td>120 px</td><td>48 pt</td><td>24 px</td></tr>
+</table>
+<p class="check"><strong>確認：</strong>3 つのボタンが大きくなり、間が開いて、Readout が <code>Button 120 px (iPhone 15: 48 pt)   Gap 24 px</code> になることを確認します。48 ポイントは、Apple の目安の 44 ポイントを超えます。</p>
+
+<h4>Play 中に変えた値は、止めると戻る</h4>
+<p>Play を押している間に Inspector で値を変えると、止めた瞬間に元の値に戻ります。この作例では、Play を止めた状態で値を変えてから、もう一度 Play して確かめています。値を残したいときは、止めてから変えます。</p>
+
+<h3>UI Toolkit のメニューのボタンを大きくする</h3>
+<p class="path">Assets/Lessons/H06_InfoDesign/Scenes/Ex07_AdjustToolkit.unity ／ UI/PauseMenu.uss ／ .menu-button</p>
+<p>前の作例と同じ変更を、UI Toolkit でやります。Ex05 の完成形のメニューが、最初から開いた状態になっています。変えるのは、USS の <code>.menu-button</code> という規則の Height と Margin Bottom の 2 つです。UI Builder という、UXML と USS を画面で編集する窓を使います。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>UI Builder：UXML と USS を、見ながら編集する窓です</li>
+<li><code>.menu-button</code>：USS の規則です。RESUME・OPTIONS・TITLE の 3 つが、この規則を共有しています</li>
+<li>Height：高さです。Margin Bottom：下の余白です。これで、ボタンの間隔が決まります</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex07_AdjustToolkit</code> をダブルクリックして開き、Game ビューの Readout が <code>Button 60 px (iPhone 15: 24 pt)   Gap 8 px</code> であることを確かめます</li>
+<li>Project ウィンドウで <code>Assets/Lessons/H06_InfoDesign/UI/PauseMenu</code>（UXML）をダブルクリックして、UI Builder を開きます（開かないときは、メニューバーの <strong>Window → UI Toolkit → UI Builder</strong> をクリックします）</li>
+<li>UI Builder の左上の StyleSheets パネルで、<code>PauseMenu.uss</code> の下に並ぶ規則から <code>.menu-button</code> を探してクリックします（選ぶと、右の Inspector にこの規則の値が出ます）</li>
+<li>右の Inspector の <strong>Size</strong> の <strong>Height</strong> に <code>120</code> を入力し、<kbd>Enter</kbd> を押します</li>
+<li>同じ Inspector の <strong>Spacing</strong> の <strong>Margin</strong> で、<strong>Bottom</strong> に <code>24</code> を入力し、<kbd>Enter</kbd> を押します</li>
+<li><kbd>Cmd</kbd> + <kbd>S</kbd>（Windows は <kbd>Ctrl</kbd> + <kbd>S</kbd>）で保存します</li>
+<li>Play ボタンを押し、Readout を見て、止めます</li>
+</ol>
+<figure>
+<img src="images/ed07_uibuilder_open_c.png" alt="UI Builder の窓。左上の StyleSheets に SafeAreaRoot.uss と PauseMenu.uss があり、PauseMenu.uss の下に .menu、.menu--hidden、.menu-dim などの規則が並ぶ。その下に Hierarchy と Library、中央に PAUSED のメニューの Viewport" loading="lazy">
+<figcaption>UI Builder を開いたところ。左上の StyleSheets の <code>PauseMenu.uss</code> の下に、規則が並びます。ここから <code>.menu-button</code> を探して選びます</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ex07_game_before.png" alt="Ex07 の Game ビュー、変更前。小さなボタン 3 つが詰まって並び、Readout は Button 60 px (iPhone 15: 24 pt) Gap 8 px" loading="lazy">
+<figcaption>変更前。<code>Button 60 px (iPhone 15: 24 pt)   Gap 8 px</code></figcaption>
+</figure>
+<figure>
+<img src="images/ex07_game_after.png" alt="Ex07 の Game ビュー、変更後。大きなボタン 3 つが間を空けて並び、Readout は Button 120 px (iPhone 15: 48 pt) Gap 24 px" loading="lazy">
+<figcaption>変更後。<code>Button 120 px (iPhone 15: 48 pt)   Gap 24 px</code></figcaption>
+</figure>
+</div>
+<p>UI Builder を使わずに、USS を直接書き換えても同じです。書き換わるのは、次の 2 行です。</p>
+<pre><code>.menu-button {
+    height: 60px;            /* → 120px */
+    margin-bottom: 8px;      /* → 24px */
+    /* 残りは省略 */
+}</code></pre>
+<p class="check"><strong>確認：</strong>1 か所を直しただけで、3 つのボタンが変わり、Readout が <code>Button 120 px (iPhone 15: 48 pt)   Gap 24 px</code> になることを確認します。Ex05 のメニューも、同じ USS を使っているので、一緒に変わります。</p>
+
+<h4>同じ変更の、手数を比べる</h4>
+<p>Ex06 と Ex07 は、見た目の結果が同じです。手数を比べると、道具の考え方の違いが見えます。</p>
+<table>
+<tr><th></th><th>uGUI（Ex06）</th><th>UI Toolkit（Ex07）</th></tr>
+<tr><td>選んだもの</td><td>Buttons（1 つ）と、ボタン 3 つ</td><td>USS の規則 <code>.menu-button</code>（1 つ）</td></tr>
+<tr><td>入力した値</td><td>Spacing と Preferred Height の 2 つ</td><td>Height と Margin Bottom の 2 つ</td></tr>
+<tr><td>仕組み</td><td>ボタン 1 つずつが値を持つ。3 つ同時に選んで 1 回で入れる</td><td>3 つが 1 つの規則を共有する。規則を直すと全部に届く</td></tr>
+</table>
+<p>3 つくらいなら、どちらも大差ありません。ボタンが 30 個あるメニューを想像してみましょう。uGUI は、30 個を選んで値を入れる手間が残ります。UI Toolkit は、規則を 1 か所直せば全部が変わります。一方で、uGUI は Hierarchy で見た目がそのまま見え、触って確かめやすい長所があります。どちらが良いかは、メニューの数や、あとで直す回数で決めます。</p>
+
+<h2 id="ch5">5. スクリプトを読む</h2>
+<p>今日の作例は、Inspector で値や部品を変えるだけで進められる所が多く、スクリプトは短くて済んでいます。8 本のうち、授業で全文を読むのは InfoItem.cs（項目の箱と見せ方）と ShowWhen.cs（状況で出し入れする仕組み）の 2 本です。ほかの 6 本は、折りたたんでありますので、授業のあとで、コメントを手がかりに読んでみましょう。</p>
+<p class="note">どのスクリプトも配布物に入っているので、書き写す必要はありません。ここに載せているのは、配布物と同じ内容です。UI Toolkit 用の SafeAreaRoot（<code>Scripts/Toolkit/SafeAreaRoot.cs</code>）は、スキルのテンプレートをそのまま入れたもので、今日は読みません。</p>
+<p>どのスクリプトにも共通して、毎フレームの処理で文字列を作らないようにしています（<code>SetText</code> に書式と数字を渡します）。文字列の連結は、メニューを開いたときや、状態が変わったときだけです。</p>
+
+<h3>InfoItem.cs：項目の箱と見せ方</h3>
+<p class="path">Assets/Lessons/H06_InfoDesign/Scripts/InfoItem.cs ／ Ex01〜Ex08</p>
+<p>三つの箱の enum（InfoTier）と、HUD の項目 1 つを表す部品です。GameSim の値を自分の文字に出し、値が変わったときだけ書き換えます。</p>
+<pre><code>using TMPro;
+using UnityEngine;
+
+/// 第6章の三つの箱。Always = 死ぬ前に見る(常に見せる)/ Situational = 行動を選ぶために見る(状況で見せる)/ OnDemand = あとで確認できればいい(求めたときに見せる)
+public enum InfoTier { Always, Situational, OnDemand }
+
+/// 表示する値の種類。Fixed は文字を書き換えない(Ex08 用)
+public enum InfoKind { Fixed, Hp, Ammo, Skill, Enemy, Coins, Exp, Level, Time }
+
+/// HUD の項目 1 つ。GameSim の値を自分の TMP に出す。値が変わったときだけ書き換える。
+public class InfoItem : MonoBehaviour
+{
+    [Tooltip("Always: 常に見せる / Situational: 状況で見せる / On Demand: 求めたときに見せる")]
+    public InfoTier tier = InfoTier.Always;
+    public InfoKind kind = InfoKind.Fixed;
+    public string caption = "HP";
+    public GameSim sim;
+    public TMP_Text text;
+    public bool dangerColor = false;   // オンのとき、HP が 30 未満で赤くする
+
+    public const int DangerHp = 30;
+    public static readonly Color DangerColor = new Color(0.95f, 0.30f, 0.30f);
+
+    [System.NonSerialized] public CanvasGroup group;   // ShowWhen が入れる。null なら常に見えている
+
+    Color _baseColor;
+    int _last = int.MinValue;
+    int _colorState = -1;   // -1 未設定 / 0 通常 / 1 危険
+
+    void Awake() { _baseColor = text.color; }
+
+    public void SetBaseColor(Color color)
+    {
+        _baseColor = color;
+        text.color = color;
+        _colorState = -1;
+    }
+
+    void Update()
+    {
+        if (sim == null || kind == InfoKind.Fixed)
+            return;
+        switch (kind)
+        {
+            case InfoKind.Hp:
+                Show(sim.Hp, "HP {0}");
+                if (dangerColor)
+                {
+                    int state = sim.Hp &lt; DangerHp ? 1 : 0;
+                    if (state != _colorState)
+                    {
+                        _colorState = state;
+                        text.color = state == 1 ? DangerColor : _baseColor;
+                    }
+                }
+                break;
+            case InfoKind.Ammo: Show(sim.Ammo, "AMMO {0} / 30"); break;
+            case InfoKind.Skill:
+                if (sim.SkillCooling) { text.SetText("SKILL {0:1} s", sim.SkillLeft); _last = -2; }
+                else if (_last != -1) { text.SetText("SKILL READY"); _last = -1; }
+                break;
+            case InfoKind.Enemy:
+                if (sim.EnemyNear) Show(sim.EnemyHp, "ENEMY HP {0}");
+                else if (_last != -1) { text.SetText("ENEMY --"); _last = -1; }
+                break;
+            case InfoKind.Coins: Show(sim.Coins, "COINS {0}"); break;
+            case InfoKind.Exp: Show(sim.Exp, "EXP {0} / 100"); break;
+            case InfoKind.Level: Show(sim.Level, "LV {0}"); break;
+            case InfoKind.Time: Show((int)sim.PlayTime, "TIME {0} s"); break;
+        }
+    }
+
+    void Show(int value, string format)
+    {
+        if (value == _last)
+            return;
+        _last = value;
+        text.SetText(format, value);
+    }
+}</code></pre>
+
+<h3>ShowWhen.cs：状況で出し入れする</h3>
+<p class="path">Assets/Lessons/H06_InfoDesign/Scripts/ShowWhen.cs ／ Ex03〜Ex07</p>
+<p>条件が成り立つ間だけ、項目の CanvasGroup の alpha を 1 に近づけます。<code>RequireComponent</code> が付いているので、Add Component で付けると CanvasGroup も一緒に付きます。</p>
+<pre><code>using UnityEngine;
+
+public enum ShowCondition { SkillCooling, EnemyNear }
+
+/// 「状況で見せる」項目に付ける。条件が成り立つ間だけ見せる(0.15 秒の ease-out)。Add Component で付けると CanvasGroup も付く。
+[RequireComponent(typeof(CanvasGroup))]
+public class ShowWhen : MonoBehaviour
+{
+    public ShowCondition condition = ShowCondition.SkillCooling;
+    public float fade = 0.15f;
+
+    CanvasGroup _group;
+    GameSim _sim;
+
+    void Awake()
+    {
+        _group = GetComponent&lt;CanvasGroup&gt;();
+        var item = GetComponent&lt;InfoItem&gt;();
+        if (item != null) item.group = _group;
+        _sim = FindAnyObjectByType&lt;GameSim&gt;();
+    }
+
+    void Start() { _group.alpha = IsOn() ? 1f : 0f; }
+
+    bool IsOn()
+    {
+        if (_sim == null) return true;
+        return condition == ShowCondition.SkillCooling ? _sim.SkillCooling : _sim.EnemyNear;
+    }
+
+    void Update()
+    {
+        float target = IsOn() ? 1f : 0f;
+        float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime * 3f / Mathf.Max(0.01f, fade));   // fade 秒でほぼ届く ease-out
+        _group.alpha = Mathf.Abs(_group.alpha - target) &lt; 0.01f ? target : Mathf.Lerp(_group.alpha, target, k);
+        _group.blocksRaycasts = target &gt; 0f;
+    }
+}</code></pre>
+
+<h3>ほかの 6 本</h3>
+<details class="hint">
+<summary>GameSim.cs：HUD に出す値を作る、小さなゲームの代わり</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// HUD に出す値を作る、小さなゲームの代わり。キーは PlayerInput(Send Messages)で届く。
+/// testRounds を 1 以上にすると「HP が 30 未満に落ちたら H で回復する」反応テストを行う(Ex02。1 回目は練習)。
+public class GameSim : MonoBehaviour
+{
+    public bool paused;
+    public float skillCooldown = 3f;
+    public float enemyPeriod = 4f;     // ENEMY が遠い / 近いを入れ替える秒数
+    public int testRounds = 0;
+    public TMP_Text testLabel;
+    public HudStyle style;
+    public UguiMenu uguiMenu;
+    public ToolkitMenu toolkitMenu;
+
+    public const float TimeLimit = 5f;   // 5 秒押さなければ 5.00 秒として数え、次へ進む
+
+    int _hp = 100, _ammo = 30, _coins = 1250, _level = 12;
+    float _time, _ammoTimer, _reload, _skillLeft, _enemyHp = 100f, _coinTimer, _exp;
+    System.Random _random;
+    bool _danger, _lastStyle;
+    float _dangerStart, _nextDanger, _sum;
+    int _round, _miss;
+
+    public int Hp =&gt; _hp;
+    public int Ammo =&gt; _ammo;
+    public bool SkillCooling =&gt; _skillLeft &gt; 0f;
+    public float SkillLeft =&gt; _skillLeft;
+    public bool EnemyNear =&gt; _time % (enemyPeriod * 2f) &gt;= enemyPeriod;
+    public int EnemyHp =&gt; Mathf.CeilToInt(_enemyHp);
+    public int Coins =&gt; _coins;
+    public int Exp =&gt; (int)_exp;
+    public int Level =&gt; _level;
+    public float PlayTime =&gt; _time;
+    public bool Danger =&gt; _danger;
+    public int Measured =&gt; Mathf.Max(0, _round - 1);
+    public int Miss =&gt; _miss;
+    public float Average =&gt; _round &gt; 1 ? _sum / (_round - 1) : 0f;
+
+    void Start() { ResetTest(); }
+
+    void Update()
+    {
+        if (testRounds &gt; 0 &amp;&amp; style != null &amp;&amp; style.prioritized != _lastStyle)
+            ResetTest();
+        if (paused)
+            return;
+        float dt = Time.deltaTime;
+        _time += dt;
+        if (!_danger)
+            _hp = Mathf.RoundToInt(75f + 20f * Mathf.Sin(_time * 0.7f));   // 55〜95 をゆっくり行き来する
+        if (_reload &gt; 0f)
+        {
+            _reload -= dt;
+            if (_reload &lt;= 0f) _ammo = 30;
+        }
+        else
+        {
+            _ammoTimer += dt;
+            if (_ammoTimer &gt;= 0.4f)
+            {
+                _ammoTimer -= 0.4f;
+                _ammo--;
+                if (_ammo &lt;= 0) { _ammo = 0; _reload = 1.5f; }
+            }
+        }
+        if (_skillLeft &gt; 0f) _skillLeft = Mathf.Max(0f, _skillLeft - dt);
+        _enemyHp = EnemyNear ? Mathf.Max(0f, _enemyHp - 10f * dt) : 100f;
+        _coinTimer += dt;
+        if (_coinTimer &gt;= 0.5f) { _coinTimer -= 0.5f; _coins += 7; }
+        _exp += 3f * dt;
+        if (_exp &gt;= 100f) { _exp -= 100f; _level++; }
+        if (testRounds &gt; 0) UpdateTest();
+    }
+
+    // HEAL ボタンの On Click と H キーから呼ばれる
+    public void Heal()
+    {
+        if (paused || testRounds &lt;= 0 || _round &gt;= testRounds)
+            return;
+        if (_danger) EndDanger(_time - _dangerStart);
+        else { _miss++; ShowTest(); }
+    }
+
+    // SKILL ボタンの On Click と Q キーから呼ばれる
+    public void UseSkill()
+    {
+        if (!paused &amp;&amp; _skillLeft &lt;= 0f) _skillLeft = skillCooldown;
+    }
+
+    void OnHeal(InputValue value) { Heal(); }
+    void OnSkill(InputValue value) { UseSkill(); }
+    void OnMenu(InputValue value)
+    {
+        if (uguiMenu != null) uguiMenu.Toggle();
+        if (toolkitMenu != null) toolkitMenu.Toggle();
+    }
+
+    void ResetTest()
+    {
+        _random = new System.Random(6);   // 毎回同じ間隔で危険が来る
+        _danger = false;
+        _round = 0; _miss = 0; _sum = 0f;
+        _lastStyle = style != null &amp;&amp; style.prioritized;
+        _nextDanger = _time + NextGap();
+        if (testRounds &gt; 0) ShowTest();
+    }
+
+    float NextGap() { return 2f + (float)_random.NextDouble() * 3f; }   // 2〜5 秒後
+
+    void UpdateTest()
+    {
+        if (_round &gt;= testRounds) return;
+        if (!_danger &amp;&amp; _time &gt;= _nextDanger) { _danger = true; _dangerStart = _time; _hp = 25; }
+        else if (_danger &amp;&amp; _time - _dangerStart &gt;= TimeLimit) EndDanger(TimeLimit);
+    }
+
+    void EndDanger(float reaction)
+    {
+        _danger = false;
+        if (_round &gt; 0) _sum += reaction;
+        _round++;
+        _nextDanger = _time + NextGap();
+        ShowTest();
+    }
+
+    void ShowTest()
+    {
+        if (testLabel == null) return;
+        bool p = _lastStyle;
+        if (_round == 0)
+            testLabel.SetText(p ? "Priority   Practice: press H when HP &lt; 30" : "Flat   Practice: press H when HP &lt; 30");
+        else if (_round &gt;= testRounds)
+            testLabel.SetText(p ? "Priority   Done   Avg {0:2} s   Miss {1}" : "Flat   Done   Avg {0:2} s   Miss {1}", Average, _miss);
+        else
+            testLabel.SetText(p ? "Priority   Measured {0} / {1}   Avg {2:2} s   Miss {3}" : "Flat   Measured {0} / {1}   Avg {2:2} s   Miss {3}", Measured, testRounds - 1, Average, _miss);
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>TierBoard.cs：三つの箱に入っている項目を数える</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+
+/// 三つの箱に入っている項目を数えて表示する(Ex01・Ex08)。tint がオンなら、箱ごとに文字の色を変える。
+public class TierBoard : MonoBehaviour
+{
+    public InfoItem[] items;
+    public TMP_Text label;
+    public TMP_Text warning;
+    public bool tint = false;
+    public Color alwaysColor = Color.white;
+    public Color situationalColor = new Color(1f, 0.85f, 0.3f);
+    public Color onDemandColor = new Color(0.55f, 0.58f, 0.65f);
+
+    const int AlwaysLimit = 3;
+    int _a = -1, _s = -1, _d = -1;
+
+    public int Always =&gt; _a;
+    public int Situational =&gt; _s;
+    public int OnDemand =&gt; _d;
+
+    void LateUpdate()
+    {
+        int a = 0, s = 0, d = 0;
+        for (int i = 0; i &lt; items.Length; i++)
+        {
+            if (items[i].tier == InfoTier.Always) a++;
+            else if (items[i].tier == InfoTier.Situational) s++;
+            else d++;
+        }
+        if (a == _a &amp;&amp; s == _s &amp;&amp; d == _d) return;
+        _a = a; _s = s; _d = d;
+        label.SetText("Always {0}   Situational {1}   On Demand {2}", a, s, d);
+        if (warning != null) warning.SetText(a &gt; AlwaysLimit ? "Always has more than 3 items" : "");
+        if (!tint) return;
+        for (int i = 0; i &lt; items.Length; i++)
+            items[i].SetBaseColor(items[i].tier == InfoTier.Always ? alwaysColor
+                : items[i].tier == InfoTier.Situational ? situationalColor : onDemandColor);
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>HudStyle.cs：フラットと優先順位つきを切り替える</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+
+[System.Serializable]
+public struct ItemLook
+{
+    public Vector2 anchor;      // anchorMin = anchorMax = pivot
+    public Vector2 position;
+    public Vector2 size;
+    public float fontSize;
+    public TextAlignmentOptions alignment;
+    public Color color;
+}
+
+/// HUD を「フラット(全部同じ強さ)」と「優先度付き」で切り替える(Ex02)。部品も並びも同じで、変えるのは位置・大きさ・文字の大きさ・色だけ。
+public class HudStyle : MonoBehaviour
+{
+    public bool prioritized = false;
+    public InfoItem[] items;
+    public ItemLook[] flat;
+    public ItemLook[] priority;
+
+    bool _applied;
+
+    void Start() { Apply(); }
+
+    void Update() { if (prioritized != _applied) Apply(); }
+
+    void Apply()
+    {
+        _applied = prioritized;
+        var looks = prioritized ? priority : flat;
+        for (int i = 0; i &lt; items.Length; i++)
+        {
+            var look = looks[i];
+            var rt = (RectTransform)items[i].transform;
+            rt.anchorMin = rt.anchorMax = rt.pivot = look.anchor;
+            rt.sizeDelta = look.size;
+            rt.anchoredPosition = look.position;
+            items[i].text.fontSize = look.fontSize;
+            items[i].text.alignment = look.alignment;
+            items[i].SetBaseColor(look.color);
+            items[i].dangerColor = prioritized;
+        }
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>HudCounter.cs：見えている数、HUD とメニューの数を数える</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+
+/// menuList が空なら「いま見えている項目の数」(Ex03)、あれば「HUD に残っている数とメニューに移した数」(Ex04)を表示する。
+public class HudCounter : MonoBehaviour
+{
+    public InfoItem[] items;
+    public Transform hudRoot;
+    public Transform menuList;
+    public TMP_Text label;
+    public TMP_Text warning;
+
+    int _a = -1, _b = -1;
+
+    public int Shown =&gt; _a;   // Ex03: 見えている数 / Ex04: HUD の数
+    public int InMenu =&gt; _b;
+
+    void LateUpdate()
+    {
+        if (menuList == null)
+        {
+            int n = 0;
+            for (int i = 0; i &lt; items.Length; i++)
+                if (items[i].group == null || items[i].group.alpha &gt;= 0.5f) n++;
+            if (n == _a) return;
+            _a = n;
+            label.SetText("On screen {0} / {1}", n, items.Length);
+            return;
+        }
+        int h = hudRoot.childCount, m = menuList.childCount;
+        if (h == _a &amp;&amp; m == _b) return;
+        _a = h; _b = m;
+        label.SetText("HUD {0}   Menu {1}", h, m);
+        string message = "";
+        for (int i = 0; i &lt; m; i++)
+        {
+            var item = menuList.GetChild(i).GetComponent&lt;InfoItem&gt;();   // 数が変わったときだけ
+            if (item != null &amp;&amp; item.tier != InfoTier.OnDemand)
+            {
+                message = item.caption + " is not On Demand. Keep it on the HUD.";
+                break;
+            }
+        }
+        warning.SetText(message);
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>UguiMenu.cs：uGUI のメニューを開閉する</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+
+/// uGUI で作ったポーズメニュー。MENU / Esc / M で開き、RESUME で閉じる。開いている間はゲームを止め、HUD を薄くして押せなくする。
+/// measureLabel があれば、ボタンの高さと間隔を測って表示する(Ex06)。
+public class UguiMenu : MonoBehaviour
+{
+    public const float PtPerUnit = 0.4018f;   // 1920x1080・Match 0.5 の 1 単位が iPhone 15 横持ち(852x393 pt)で何 pt か
+
+    public GameObject menuRoot;
+    public CanvasGroup[] hudGroups;
+    public GameSim sim;
+    public TMP_Text caption;
+    public bool openOnStart = false;
+    public RectTransform[] measureButtons;
+    public TMP_Text measureLabel;
+
+    bool _open;
+    float _h = -1f, _gap = -1f;
+
+    public bool IsOpen =&gt; _open;
+    public float ButtonHeight =&gt; _h;
+    public float Gap =&gt; _gap;
+
+    void Start() { SetOpen(openOnStart); }
+
+    public void Toggle() { SetOpen(!_open); }
+    public void Open() { SetOpen(true); }
+    public void Close() { SetOpen(false); }
+    public void Options() { if (caption != null) caption.SetText("OPTIONS: not in this sample"); }
+    public void BackToTitle() { if (caption != null) caption.SetText("TITLE: not in this sample"); }
+
+    void SetOpen(bool open)
+    {
+        _open = open;
+        menuRoot.SetActive(open);
+        if (sim != null) sim.paused = open;
+        for (int i = 0; i &lt; hudGroups.Length; i++)
+        {
+            hudGroups[i].alpha = open ? 0.4f : 1f;
+            hudGroups[i].interactable = !open;
+            hudGroups[i].blocksRaycasts = !open;
+        }
+    }
+
+    void LateUpdate()
+    {
+        if (measureLabel == null || !_open || measureButtons == null || measureButtons.Length &lt; 2) return;
+        var a = measureButtons[0];
+        var b = measureButtons[1];
+        float h = a.rect.height;
+        float gap = (a.localPosition.y - a.rect.height * a.pivot.y) - (b.localPosition.y + b.rect.height * (1f - b.pivot.y));
+        if (Mathf.Abs(h - _h) &lt; 0.01f &amp;&amp; Mathf.Abs(gap - _gap) &lt; 0.01f) return;
+        _h = h; _gap = gap;
+        measureLabel.SetText("Button {0} px (iPhone 15: {1} pt)   Gap {2} px", Mathf.Round(h), Mathf.Round(h * PtPerUnit), Mathf.Round(gap));
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>ToolkitMenu.cs：UI Toolkit のメニューを開閉する</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+/// UI Toolkit で作ったポーズメニュー(UIDocument + UXML + USS)。動きは UguiMenu と同じ。
+/// 見た目はすべて USS に書き、C# はクラス menu--hidden の付け外しだけで出し入れする。
+/// autoMoveOnDemand がオンなら、Tier が On Demand の項目を HUD から外し、メニューの一覧に並べる(Ex08)。
+public class ToolkitMenu : MonoBehaviour
+{
+    public UIDocument document;
+    public GameSim sim;
+    public CanvasGroup[] hudGroups;
+    public TMP_Text status;
+    public TMP_Text caption;
+    public bool openOnStart = false;
+    public bool autoMoveOnDemand = false;
+    public InfoItem[] items;
+    public TMP_Text measureLabel;
+
+    const string HiddenClass = "menu--hidden";
+    const string RowClass = "info-row";
+
+    VisualElement _menu, _list;
+    Button _resume, _options, _title;
+    Label _coins, _exp, _level, _time;
+    bool _ready, _open;
+    float _h = -1f, _gap = -1f;
+
+    public bool IsReady =&gt; _ready;
+    public bool IsOpen =&gt; _open;
+    public float ButtonHeight =&gt; _h;
+    public float Gap =&gt; _gap;
+    public VisualElement MenuElement =&gt; _menu;
+    public VisualElement ListElement =&gt; _list;
+    public Button ResumeButton =&gt; _resume;
+
+    void Start()
+    {
+        if (document == null || document.visualTreeAsset == null || document.panelSettings == null)
+        {
+            if (status != null) status.SetText("Menu (UI Toolkit): set Source Asset and Panel Settings");
+            return;
+        }
+        var root = document.rootVisualElement;
+        root.pickingMode = PickingMode.Ignore;   // 閉じている間、下の uGUI のクリックを奪わない
+        _menu = root.Q&lt;VisualElement&gt;("menu");
+        _list = root.Q&lt;VisualElement&gt;("info-list");
+        _resume = root.Q&lt;Button&gt;("resume-button");
+        _options = root.Q&lt;Button&gt;("options-button");
+        _title = root.Q&lt;Button&gt;("title-button");
+        _coins = root.Q&lt;Label&gt;("coins");
+        _exp = root.Q&lt;Label&gt;("exp");
+        _level = root.Q&lt;Label&gt;("level");
+        _time = root.Q&lt;Label&gt;("time");
+        _resume.clicked += Close;
+        _options.clicked += Options;
+        _title.clicked += BackToTitle;
+        _ready = true;
+        ApplyTiers();
+        if (status != null)
+            status.SetText("Menu (UI Toolkit): ready   rows {0}   buttons {1}", _list.childCount, root.Query&lt;Button&gt;(className: "menu-button").ToList().Count);
+        SetOpen(openOnStart);
+    }
+
+    public void Toggle() { if (_ready) SetOpen(!_open); }
+    public void Open() { if (_ready) SetOpen(true); }
+    public void Close() { if (_ready) SetOpen(false); }
+    void Options() { if (caption != null) caption.SetText("OPTIONS: not in this sample"); }
+    void BackToTitle() { if (caption != null) caption.SetText("TITLE: not in this sample"); }
+
+    void SetOpen(bool open)
+    {
+        _open = open;
+        ApplyTiers();
+        if (open &amp;&amp; sim != null)   // 開いたときだけ文字列を作る
+        {
+            if (_coins != null) _coins.text = "COINS " + sim.Coins;
+            if (_exp != null) _exp.text = "EXP " + sim.Exp + " / 100";
+            if (_level != null) _level.text = "LV " + sim.Level;
+            if (_time != null) _time.text = "TIME " + (int)sim.PlayTime + " s";
+        }
+        _menu.EnableInClassList(HiddenClass, !open);
+        if (sim != null) sim.paused = open;
+        for (int i = 0; i &lt; hudGroups.Length; i++)
+        {
+            hudGroups[i].alpha = open ? 0.4f : 1f;
+            hudGroups[i].interactable = !open;
+            hudGroups[i].blocksRaycasts = !open;
+        }
+    }
+
+    // Ex08: On Demand の項目を HUD から外し、一覧の行を作り直す(開閉のときだけ)
+    void ApplyTiers()
+    {
+        if (!autoMoveOnDemand || items == null) return;
+        _list.Clear();
+        for (int i = 0; i &lt; items.Length; i++)
+        {
+            bool onDemand = items[i].tier == InfoTier.OnDemand;
+            items[i].gameObject.SetActive(!onDemand);
+            if (!onDemand) continue;
+            var row = new Label(items[i].text.text);
+            row.AddToClassList(RowClass);
+            _list.Add(row);
+        }
+    }
+
+    void LateUpdate()
+    {
+        if (measureLabel == null || !_ready || !_open) return;
+        float h = _resume.resolvedStyle.height;
+        float gap = _options.layout.yMin - _resume.layout.yMax;
+        if (float.IsNaN(h) || h &lt;= 0f || float.IsNaN(gap)) return;
+        if (Mathf.Abs(h - _h) &lt; 0.01f &amp;&amp; Mathf.Abs(gap - _gap) &lt; 0.01f) return;
+        _h = h; _gap = gap;
+        measureLabel.SetText("Button {0} px (iPhone 15: {1} pt)   Gap {2} px", Mathf.Round(h), Mathf.Round(h * UguiMenu.PtPerUnit), Mathf.Round(gap));
+    }
+}</code></pre>
+</details>
+
+<h2 id="ch6">6. やってみよう：自分の HUD とメニューを作る</h2>
+<p class="path">Assets/Lessons/H06_InfoDesign/Scenes/Ex08_Start.unity ／ Ex08_Example.unity</p>
+<p>Ex08_Start は RPG のフィールド画面です。HP・MP・ENEMY・QUEST・TARGET・GOLD・LEVEL・EXP・BAG の 9 項目が、すべて Always で、全部同じ強さで並んでいます。これを複製して、自分の名前をつけ、自分で三つの箱に仕分けて、見せ方とメニューを決めます。</p>
+<p>Ex08_Example は、作者がレースゲームの画面で同じことをした一例です。画面の上に <strong>AUTHOR'S EXAMPLE</strong> の帯が出ます。仕分けの考え方を見るために開いて、メニューを開いてみてください。<strong>提出には使いません。</strong></p>
+<p class="label">使うもの</p>
+<ul>
+<li>NameTag：画面の左上の「NAME: your student ID」の文字です。提出で自分の画面だと分かるように、学籍番号に書き換えます</li>
+<li>Tier・Show When・Anchor Presets・Font Size：今日の Ex01〜Ex03 と、H02 で使った道具です</li>
+<li>MenuToolkit と UI Builder：メニューの Source Asset と、タイトルの書き換えに使います（Ex05・Ex07 と同じです）</li>
+<li>ToolkitMenu の <strong>Auto Move On Demand</strong>：オンのとき、Tier が On Demand の項目を HUD から外し、メニューの一覧に自動で並べます。Ex08 では、すでにオンです</li>
+</ul>
+<figure>
+<img src="images/ex08_game_start.png" alt="Ex08_Start の Game ビュー。左上に NAME: your student ID、9 項目が白い同じ強さで縦に並び、Readout は Always 9 で赤い警告" loading="lazy">
+<figcaption>Ex08_Start の画面。9 項目が全部 Always で、全部同じ強さです。NAME は自分の学籍番号に書き換えます</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ex08_game_example.png" alt="Ex08_Example の Game ビュー。レースの画面で、左下に LAP と POS、右下に SPEED、上に AUTHOR'S EXAMPLE - DO NOT SUBMIT の赤い帯" loading="lazy">
+<figcaption>作者の一例の HUD。POS と SPEED が大きく、下の隅に出ています</figcaption>
+</figure>
+<figure>
+<img src="images/ex08_game_example_menu.png" alt="Ex08_Example のメニューが開いた状態。タイトルは MENU - EXAMPLE で、BEST・MONEY・CAR・TIME の 4 行が並ぶ" loading="lazy">
+<figcaption>作者の一例のメニュー。On Demand の 4 項目が、メニューに並びます</figcaption>
+</figure>
+</div>
+<p>まず自分で考えて手を動かし、詰まったところでヒントを 1 つずつ開いてみましょう。最後のヒントまで開けば、完成まで進められます。</p>
+
+<details class="hint">
+<summary>ヒント 1：何を作るのか</summary>
+<p>作るのは「自分の RPG の HUD と、それを補うメニュー」です。9 項目を、Ex01 のように三つの箱に仕分けます。一つ目の箱（Always）は、3 つ以下に絞ります。プレイヤーが戦いの最中に、見ないと困るものは何かを考えます。</p>
+<p>二つ目の箱の項目は、Ex03 のように Show When を付けて、状況のときだけ出します。三つ目の箱の項目は、何も手を加えなくても、メニューに引っ込みます（Auto Move On Demand がオンだからです）。</p>
+<p>Ex08_Example の項目名や配置を写すと、あなたの RPG の画面とは食い違います。レースと RPG では、見る順番が違うからです。「プレイヤーが最初に困るのは何か」から、自分で決めます。</p>
+</details>
+
+<details class="hint">
+<summary>ヒント 2：Ex08_Start を複製して、名前を入れる</summary>
+<ol>
+<li>Project ウィンドウで <code>Assets/Lessons/H06_InfoDesign/Scenes</code> を開き、<code>Ex08_Start</code> を 1 回クリックして選びます</li>
+<li><kbd>Cmd</kbd> + <kbd>D</kbd>（Windows は <kbd>Ctrl</kbd> + <kbd>D</kbd>）を押して複製します。同じフォルダに、名前の末尾に番号の付いたシーンができます</li>
+<li>複製したシーンの名前を <code>MyHud_学籍番号</code> に変えます（選んだ状態で <kbd>Return</kbd>、Windows は <kbd>F2</kbd>）</li>
+<li>複製したシーンをダブルクリックして開き、Hierarchy の一番上が <code>MyHud_学籍番号</code> になっていることを確かめます</li>
+<li>Hierarchy で <code>Canvas → SafeArea</code> を開き、<code>NameTag</code> をクリックします</li>
+<li>Inspector の <strong>Text</strong> の欄を、自分の学籍番号に書き換えます</li>
+</ol>
+<p>確認は、Game ビューの左上に自分の学籍番号が出ることです。</p>
+</details>
+
+<details class="hint">
+<summary>ヒント 3：9 項目の Tier を決める</summary>
+<ol>
+<li>Hierarchy で <code>Canvas → SafeArea → HUD</code> を開きます</li>
+<li><code>Item_HP</code> をクリックし、Inspector の <strong>Info Item</strong> の <strong>Tier</strong> を、自分で決めた箱に変えます</li>
+<li>9 項目すべてに、同じことをします</li>
+<li>Play ボタンを押して、Readout の数（<code>Always … Situational … On Demand …</code>）を見ます。Always が 3 つ以下で、赤い警告が出ていなければ、収まっています</li>
+</ol>
+<p>確認は、Readout が自分の仕分けの数になり、警告が出ていないことです。</p>
+</details>
+
+<details class="hint">
+<summary>ヒント 4：Always の項目を目立たせる</summary>
+<ol>
+<li>一つ目の箱に入れた項目（例：<code>Item_HP</code>）をクリックします</li>
+<li>Inspector の <strong>Rect Transform</strong> の左上にある四角いアイコン（Anchor Presets）をクリックします</li>
+<li><kbd>Option</kbd>（Windows は <kbd>Alt</kbd>）を押したまま、画面の隅に寄せる位置（例：左下）をクリックします。アンカーと位置が一緒に動きます</li>
+<li>Inspector の下の方の <strong>TextMeshPro</strong> にある <strong>Font Size</strong> を、<code>56</code> 以上にします</li>
+<li>必要に応じて、<strong>Vertex Color</strong> や <strong>Color</strong> で、色を強くします</li>
+</ol>
+<p>強調は、まわりを静かにするほど効きます。目立たせる項目は、1〜3 つに絞ります。</p>
+</details>
+<!-- ★ ヒント 4 の Anchor Presets / Option+クリック / Font Size の位置(実画面で確定) -->
+
+<details class="hint">
+<summary>ヒント 5：二つ目の箱に Show When を付ける</summary>
+<ol>
+<li>二つ目の箱に入れた項目（例：<code>Item_ENEMY</code>）をクリックします</li>
+<li>Inspector の <strong>Add Component</strong> をクリックし、<code>Show When</code> と入力して、<strong>Show When</strong> を選びます</li>
+<li><strong>Condition</strong> を、<code>Skill Cooling</code> か <code>Enemy Near</code> から、その項目に合うほうにします</li>
+<li>Play ボタンを押して、状況に応じて項目が出入りするか確かめます</li>
+</ol>
+<p>確認は、Readout の On screen の数が、状況によって変わることです（Ex08 では HudCounter はありませんが、Game ビューで出入りを見ます）。</p>
+</details>
+
+<details class="hint">
+<summary>ヒント 6：メニューを自分の名前にして、確かめる</summary>
+<ol>
+<li>Project ウィンドウで <code>Assets/Lessons/H06_InfoDesign/UI</code> を開き、<code>Ex08Menu</code>（UXML）を 1 回クリックして選びます</li>
+<li><kbd>Cmd</kbd> + <kbd>D</kbd>（Windows は <kbd>Ctrl</kbd> + <kbd>D</kbd>）で複製し、名前を <code>MyMenu_学籍番号</code> に変えます</li>
+<li>Hierarchy で <code>MenuToolkit</code> をクリックし、Inspector の <strong>UI Document</strong> の <strong>Source Asset</strong> の右の丸をクリックして、<code>MyMenu_学籍番号</code> を選びます</li>
+<li>Project ウィンドウで <code>MyMenu_学籍番号</code> をダブルクリックして、UI Builder を開きます</li>
+<li>UI Builder の左の Hierarchy で、<code>menu-title</code> をクリックします</li>
+<li>右の Inspector の <strong>Text</strong> の欄を、<code>MENU - 学籍番号</code> に書き換えます</li>
+<li><kbd>Cmd</kbd> + <kbd>S</kbd>（Windows は <kbd>Ctrl</kbd> + <kbd>S</kbd>）で保存します</li>
+<li>Play ボタンを押し、MENU ボタンをクリックして、On Demand の項目がメニューに並び、タイトルが <code>MENU - 学籍番号</code> になっていることを確かめます</li>
+</ol>
+<p><strong>提出するスクリーンショット ②</strong>：Hierarchy のシーン名（<code>MyHud_学籍番号</code>）、Game ビュー（NAME に自分の学籍番号、メニューのタイトルが <code>MENU - 学籍番号</code>、On Demand の行）が 1 枚に写るように、エディタ全体を撮ります。Play 中で、メニューを開いた状態にします。</p>
+<figure>
+<img src="images/ed08_submit_example_c.png" alt="Unity エディタ全体。左に Hierarchy（一番上が MyHud_sample）、中央に Game ビュー（NAME: sample、メニューのタイトル MENU - sample、GOLD・LV・EXP・BAG の 4 行、RESUME・OPTIONS・TITLE）" loading="lazy">
+<figcaption>提出②の見本。Hierarchy のシーン名と Game ビューが 1 枚に写っています（sample は見本用の名前で、自分の学籍番号に置き換えます。見本のシーンと UXML は配布には入っていません）</figcaption>
+</figure>
+</details>
+<!-- ★ ヒント 6 の UI Builder の menu-title の選び方・Text の欄(実画面で確定) -->
+<p class="check"><strong>確認：</strong>自分のシーン <code>MyHud_学籍番号</code> で Play し、MENU を開くと、NAME に自分の学籍番号、メニューのタイトルが <code>MENU - 学籍番号</code>、On Demand の項目の行がメニューに並ぶことを確認します。</p>
+
+<h2 id="ch7">7. 大きさと端の現場</h2>
+<p>今日の作例は小さな画面ですが、ボタンの大きさや端の扱いには、各社が公開している目安があります。ここでは、講義 D06 で出てきた 4 つを、出典の言葉に近いかたちで確かめます。</p>
+
+<h3>指で押す大きさ：Apple の 44 ポイント、Android の 48 dp</h3>
+<p>Apple の Human Interface Guidelines には、タッチ画面で指のために、押す部品は 44×44 ポイント以上が望ましいという記述があります。Google の Android のアクセシビリティの案内には、タッチ対象は 48×48 dp 以上、対象の間は 8 dp 以上が推奨されるとあります。見た目が 24 dp でも、余白を足して 48 dp の押せる範囲にできる、という書き方もあります。</p>
+<p>ポイント・dp・CSS ピクセルは、単位が違うので、同じ大きさとは言えません。今日の Ex06・Ex07 の 60 → 120px（24 → 48 pt）は、Apple の目安を例にして、画面の数字を実際の端末の大きさで読む練習でした。</p>
+
+<h3>片手で持つ人の、親指の届く所</h3>
+<p>Hoober（2013）は、画面に触れていた人を観察して、片手で持つ人が 49%、支え持ちが 36%、両手が 15% だったと報告しています。これは観察した人の割合で、全利用者の割合ではありません。親指が届くのは画面の下半分で、頻繁に押すボタンは下に、上の端のボタンは持ち替えが要る、というのが講義の整理です。</p>
+<p>今日の作例で HEAL・SKILL ボタンが下に、MENU ボタンが右上にあるのは、この考え方に沿っています。MENU は、頻繁には押さないので、押しにくい上端でも困りません。</p>
+
+<h3>端が切れる：セーフエリア</h3>
+<p>テレビ放送では、画面の端が切れることがあるので、安全な枠が決められています。EBU（欧州放送連合）の推奨基準（R 95）では、グラフィックスの枠が上下左右 5%、アクションの枠が 3.5% で、おおよそ文字は内側 90%、重要な映像は 93% に当たります。昔の基準は値が別で、用語も出典によって揺れます。</p>
+<p>スマホには、ノッチや角丸、ホームインジケータがあります。放送とは理由が違いますが、「端は切れることがある」という前提は同じです。今日の作例が、SafeArea の中にボタンと文字を置いているのは、そのためです。</p>
+
+<h3>定石は、プレイヤーの学習資産</h3>
+<p>プレイヤーは、他のゲームで育てた「だいたいここにあるはず」を持っています。講義では、FPS の弾数は右下、体力は左下か画面中央の下部に置かれることが多い、という経験則を聞きました。裏切るなら、それに見合う理由が要ります。革新は、本当に必要な 1 点に絞ります。Ex08 で自分の HUD を並べるときも、まず定石に沿って置き、変えるなら理由を 1 つ持つようにします。</p>
+<p class="note">出典（D06 の sources.md より）。Apple「Buttons」「Formatting Content」（44×44 ポイント。公式ページ本体は取得できておらず、ミラーと検索結果の引用による）。Google「Touch target size」（Android のアクセシビリティ ヘルプ。48×48 dp、間隔 8 dp）。Hoober, S. (2013). How Do Users Really Hold Mobile Devices? <em>UXmatters</em>, 2013-02-18。EBU R 95「Safe areas for 16:9 television production」（文書の本文は未読で、検索結果の要約による）。Fitts, P. M. (1954), <em>Journal of Experimental Psychology</em>, 47(6), 381–391。Hick, W. E. (1952), <em>Quarterly Journal of Experimental Psychology</em>, 4(1), 11–26。FPS の配置の経験則は、原理編『UnityDesignPrinciples』第6章の記述で、個別のタイトルは確認していません。</p>
+
+<h2 id="ch8">8. 提出とフォーム</h2>
+<p>提出物は 2 つで、両方そろって提出完了です（合計 100 点）。授業の途中で、数字を書き留めておくと、あとの記入が楽になります。</p>
+
+<h3>1. スクリーンショット 2 枚をファイルで添付（40 点）</h3>
+<p>Classroom の課題に、スクリーンショットを<strong>ファイルとして</strong>添付します。外部サイトのリンクにはしません。撮影は、macOS なら <kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>4</kbd>、Windows なら <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> で範囲を選びます。</p>
+<table>
+<tr><th>提出物</th><th>点</th><th>写すもの</th></tr>
+<tr><td>①</td><td>20</td><td><code>Ex07_AdjustToolkit</code> のエディタ全体。UI Builder（<code>.menu-button</code> が選ばれ、Height が 120）と Game ビュー（<code>Button 120 px (iPhone 15: 48 pt)   Gap 24 px</code>）が 1 枚に一緒に写っていること</td></tr>
+<tr><td>②</td><td>20</td><td>自分のシーン <code>MyHud_学籍番号</code> を Play し、メニューを開いた状態のエディタ全体。Hierarchy のシーン名、Game ビューの NAME に自分の学籍番号、メニューのタイトルが <code>MENU - 学籍番号</code>、On Demand の行が写っていること</td></tr>
+</table>
+<p class="note"><strong>AUTHOR'S EXAMPLE の帯が写った画像は 0 点です。</strong>Ex08_Example は見本なので、提出する画像に写らないようにします。</p>
+
+<h3>2. 演習記録フォーム 3 問（60 点、各 20 点）</h3>
+<p>Classroom の課題に添付されたフォームに答えます。3 問は、授業中に書き留めた数字を、自分の言葉で結びます。</p>
+<table>
+<tr><th>問</th><th>層</th><th>書くこと</th></tr>
+<tr><td>①</td><td>体験の層</td><td>Ex02 の Flat と Priority の Avg と Miss、その差。自分が遊んだゲームで、一つ目の箱に入れる情報</td></tr>
+<tr><td>②</td><td>情報の層</td><td>Ex03 の On screen の数、Ex04 の HUD と Menu の数。On Demand に入れた理由</td></tr>
+<tr><td>③</td><td>見た目の層と、やってみよう</td><td>Ex06 と Ex07 で同じ変更をしたときの手数（触ったオブジェクトの数と、USS の行数）の比較。Ex08 の自分の仕分け（Always / Situational / On Demand に入れた項目名）</td></tr>
+</table>
+<p>記入のときの注意を 2 つ書いておきます。</p>
+<ul>
+<li>秒数や数は、<strong>自分の画面に出た値</strong>を、そのまま書きます。Ex02 の Avg が下がらなかったときも、その数字を書き、なぜだと思うかを書きます</li>
+<li>フォームの記入例は、見本のシーン（Ex08_Example、レースの画面）の値で書いてあります。記入例と同じ項目名・秒数は 0 点です。自分の RPG の画面とは、必ず食い違います</li>
+</ul>
+<table>
+<tr><th>作例</th><th>授業中に書き留めておく値</th></tr>
+<tr><td>Ex02</td><td>Avg と Miss（Flat と Priority）</td></tr>
+<tr><td>Ex03</td><td>On screen の数（変更前、待機中、Q 後、敵が近いとき）</td></tr>
+<tr><td>Ex04</td><td>HUD と Menu の数（8 / 0 → 4 / 4）</td></tr>
+<tr><td>Ex06</td><td>触ったオブジェクトの数、入力した値</td></tr>
+<tr><td>Ex07</td><td>触った USS の規則の数、入力した値</td></tr>
+<tr><td>Ex08</td><td>自分の仕分け（Always / Situational / On Demand の項目名）</td></tr>
+</table>
+
+<h2 id="ch9">9. まとめ</h2>
+<p>今日は、画面に並べる情報を、見せ方・出す時・引っ込める場所・押せる大きさに分けて、別々の数字で調整しました。</p>
+<ul>
+<li><strong>準備（SafeArea・三つの箱）</strong>：画面は、セーフエリアの中に作ります。8 つの情報を三つの箱に仕分けると、一つ目の箱は 2 つで足りました（Always 8 → 2）。</li>
+<li><strong>体験の層（Hud Style）</strong>：部品も並びも同じまま、大きさ・位置・色を変えると、いちばん大事な数字が読みやすくなります。見えるまでの秒数（Avg）で確かめました。</li>
+<li><strong>情報の層（Show When・メニュー）</strong>：二つ目の箱は状況のときだけ見せ（On screen 8 → 6）、三つ目の箱は求めたときに見せます（HUD 8 → 4、Menu 0 → 4）。同じメニューを、uGUI と UI Toolkit の両方で作りました。</li>
+<li><strong>見た目の層（Button・Gap）</strong>：メニューのボタンを 60 → 120px、間隔を 8 → 24px にして、約 24 ポイントから約 48 ポイントに直しました。UI Toolkit は、1 つの規則を直せば 3 つが変わります。</li>
+</ul>
+<p>見てほしい順番を決めるのは、プレイヤーが何に困るかから考える作業でした。自分の RPG の HUD で仕分けた一つ目の箱が、本当に「死ぬ前に見る」ものだけになっているかを、もう一度見直してみましょう。</p>
+
+<footer>
+<p>レベルデザイン基礎 2026 後期 演習 H06 ／ 参考：原理編『UnityDesignPrinciples』第6章</p>
+</footer>
+
+</main>
+</body>
+</html>
