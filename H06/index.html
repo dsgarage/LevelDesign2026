@@ -176,6 +176,10 @@ details.hint[open] summary { margin-bottom: 8px; }
 <li>Play ボタンを押して、Readout の数と、文字の色が箱ごとに変わることを見て、止めます</li>
 </ol>
 <figure>
+<img src="images/ed01_hierarchy_c.png" alt="Hierarchy。Ex01_SortInfo の Canvas、SafeArea、HUD が開き、HUD の下の Item_HP が赤枠で選ばれている。その下に Item_AMMO から Item_TIME まで 7 つ" loading="lazy">
+<figcaption>Hierarchy で Canvas → SafeArea → HUD を開いたところ。赤枠の Item_HP をクリックすると、右の Inspector に Info Item が出ます。8 つの Item_ が、Tier を選び直す相手です</figcaption>
+</figure>
+<figure>
 <img src="images/ed01_infoitem_inspector_c.png" alt="Item_HP の Inspector。Info Item (Script) の Script、Tier（Always）、Kind（Hp）、Caption（HP）、Sim（Game）、Text（Item_HP）、Danger Color のチェック" loading="lazy">
 <figcaption>Info Item の Inspector（Item_HP）。Tier の欄で、項目の入る箱を選びます</figcaption>
 </figure>
@@ -229,6 +233,10 @@ details.hint[open] summary { margin-bottom: 8px; }
 <li>Play ボタンを押して止めます</li>
 </ol>
 <figure>
+<img src="images/ed02_hierarchy_c.png" alt="Hierarchy。Ex02_FlatVsPriority の Canvas、SafeArea が開き、HUD が赤枠で選ばれている" loading="lazy">
+<figcaption>クリックするのは、Item_ の並びの親の HUD です（赤枠）。Item_HP ではないので注意します</figcaption>
+</figure>
+<figure>
 <img src="images/ed02_hudstyle_inspector_c.png" alt="HUD の Inspector。Canvas Group と Hud Style (Script)。Prioritized のチェックはオフで、Items・Flat・Priority の配列がどれも 8 個" loading="lazy">
 <figcaption>HUD の Hud Style。Prioritized のチェックだけを切り替えます</figcaption>
 </figure>
@@ -281,6 +289,10 @@ details.hint[open] summary { margin-bottom: 8px; }
 <li>Play ボタンを押し、Game ビューを 1 回クリックします</li>
 <li>Readout の数を見ます。<kbd>Q</kbd> を押して、SKILL が 3 秒だけ出ることを見ます。敵が近づく（4 秒ごと）と、ENEMY が出ます</li>
 </ol>
+<figure>
+<img src="images/ed03_hierarchy_c.png" alt="Hierarchy。Ex03_ShowWhen の HUD の下で、Item_SKILL が赤枠で選ばれている" loading="lazy">
+<figcaption>HUD の下の Item_SKILL（赤枠）をクリックしてから、Add Component で Show When を付けます。Item_ENEMY も同じ場所にあります</figcaption>
+</figure>
 <figure>
 <img src="images/ed03_showwhen_inspector_c.png" alt="Item_SKILL の Inspector。Info Item の下に Canvas Group（Alpha 1）、その下に Show When (Script)。Condition が Skill Cooling、Fade が 0.15" loading="lazy">
 <figcaption>Show When を付けた Item_SKILL。Canvas Group も一緒に付き、Condition は Skill Cooling、Fade は 0.15 です。Item_ENEMY では Condition を Enemy Near にします</figcaption>
@@ -398,6 +410,10 @@ details.hint[open] summary { margin-bottom: 8px; }
 </ol>
 <div class="pair">
 <figure>
+<img src="images/ed05_hierarchy_c.png" alt="Hierarchy。Ex05_MenuToolkit の一番下、Canvas の外にある MenuToolkit が赤枠で選ばれている" loading="lazy">
+<figcaption>MenuToolkit は Canvas の中ではなく、Hierarchy の一番下にあります（赤枠）。UI Toolkit の画面は Canvas を使わないためです</figcaption>
+</figure>
+<figure>
 <img src="images/ed05_uidocument_empty_c.png" alt="MenuToolkit の Inspector の UI Document。Panel Settings と Source Asset が None で、設定を促す警告が出ている" loading="lazy">
 <figcaption>変更前。Panel Settings と Source Asset が空で、警告が出ています</figcaption>
 </figure>
@@ -459,8 +475,16 @@ details.hint[open] summary { margin-bottom: 8px; }
 <li>Play ボタンを押し、Readout を見て、止めます</li>
 </ol>
 <figure>
+<img src="images/ed06_hierarchy_buttons_c.png" alt="Hierarchy。Ex06_AdjustUgui の Canvas、SafeArea、MenuUgui、Panel が開き、Buttons が赤枠で選ばれている" loading="lazy">
+<figcaption>まず、MenuUgui → Panel の下の Buttons（赤枠）をクリックし、Vertical Layout Group の Spacing を変えます</figcaption>
+</figure>
+<figure>
 <img src="images/ed06_vlg_spacing_c.png" alt="Buttons の Inspector。Vertical Layout Group の Spacing が 8" loading="lazy">
 <figcaption>Buttons の Vertical Layout Group。Spacing は 8 で、ここを 24 にします</figcaption>
+</figure>
+<figure>
+<img src="images/ed06_hierarchy_multi_c.png" alt="Hierarchy。Buttons の下の RESUME、OPTIONS、TITLE の 3 つが赤枠で選ばれている" loading="lazy">
+<figcaption>次に、Buttons の下の RESUME をクリックし、Cmd（Windows は Ctrl）を押したまま OPTIONS と TITLE をクリックして、3 つを選びます（赤枠）。Text (TMP) は選びません</figcaption>
 </figure>
 <figure>
 <img src="images/ed06_layoutelement_multi_c.png" alt="RESUME・OPTIONS・TITLE の 3 つを選んだ Inspector（名前の横に (3)）。Layout Element の Preferred Height にチェックがあり、値は 60" loading="lazy">
@@ -1179,6 +1203,10 @@ public class ToolkitMenu : MonoBehaviour
 <li>Hierarchy で <code>Canvas → SafeArea</code> を開き、<code>NameTag</code> をクリックします</li>
 <li>Inspector の <strong>Text</strong> の欄を、自分の学籍番号に書き換えます</li>
 </ol>
+<figure>
+<img src="images/ed08_hierarchy_nametag_c.png" alt="Hierarchy。Ex08_Start の SafeArea の下、Controls の次にある NameTag が赤枠で選ばれている" loading="lazy">
+<figcaption>NameTag は SafeArea の直下、Controls の下にあります（赤枠）。図は複製前の Ex08_Start で、複製したシーンでは一番上の名前が MyHud_学籍番号 になります</figcaption>
+</figure>
 <p>確認は、Game ビューの左上に自分の学籍番号が出ることです。</p>
 </details>
 
@@ -1229,6 +1257,10 @@ public class ToolkitMenu : MonoBehaviour
 <li><kbd>Cmd</kbd> + <kbd>S</kbd>（Windows は <kbd>Ctrl</kbd> + <kbd>S</kbd>）で保存します</li>
 <li>Play ボタンを押し、MENU ボタンをクリックして、On Demand の項目がメニューに並び、タイトルが <code>MENU - 学籍番号</code> になっていることを確かめます</li>
 </ol>
+<figure>
+<img src="images/ed08_hierarchy_menutoolkit_c.png" alt="Hierarchy。Ex08_Start の一番下の MenuToolkit が赤枠で選ばれている" loading="lazy">
+<figcaption>手順 3 でクリックする MenuToolkit は、Hierarchy の一番下にあります（赤枠）</figcaption>
+</figure>
 <p><strong>提出するスクリーンショット ②</strong>：Hierarchy のシーン名（<code>MyHud_学籍番号</code>）、Game ビュー（NAME に自分の学籍番号、メニューのタイトルが <code>MENU - 学籍番号</code>、On Demand の行）が 1 枚に写るように、エディタ全体を撮ります。Play 中で、メニューを開いた状態にします。</p>
 <figure>
 <img src="images/ed08_submit_example_c.png" alt="Unity エディタ全体。左に Hierarchy（一番上が MyHud_sample）、中央に Game ビュー（NAME: sample、メニューのタイトル MENU - sample、GOLD・LV・EXP・BAG の 4 行、RESUME・OPTIONS・TITLE）" loading="lazy">
