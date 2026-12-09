@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第7回：Layout Group で整列する</title>
+<style>
+:root {
+  --text: #1f2328;
+  --muted: #59636e;
+  --line: #d8dee4;
+  --accent: #2f6fde;
+  --code-bg: #f3f5f7;
+  --why: #e07a1f;
+  --bg: #ffffff;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+  font-size: 16.5px;
+  line-height: 1.8;
+}
+main { max-width: 760px; margin: 0 auto; padding: 40px 16px 96px; }
+header.page-head { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 28px; }
+header.page-head .series { color: var(--muted); font-size: 14px; margin: 0; }
+h1 { font-size: 30px; line-height: 1.4; margin: 6px 0 4px; }
+.date { color: var(--muted); font-size: 14px; margin: 0; }
+h2 { font-size: 24px; line-height: 1.45; margin: 64px 0 12px; padding-top: 12px; border-top: 2px solid var(--text); }
+h3 { font-size: 20px; line-height: 1.5; margin: 44px 0 6px; }
+h4 { font-size: 17px; margin: 28px 0 6px; padding-left: 12px; border-left: 4px solid var(--why); }
+p { margin: 0 0 14px; }
+ul, ol { margin: 0 0 16px; padding-left: 1.6em; }
+li { margin: 2px 0; }
+a { color: var(--accent); }
+code, kbd { font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.9em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }
+.path { display: inline-block; max-width: 100%; margin: 0 0 12px; padding: 2px 10px; background: #1f2328; color: #f0f3f6; border-radius: 4px; font-family: "SFMono-Regular", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.label { font-weight: bold; margin: 18px 0 4px; }
+.check { background: #eef6ee; border-left: 4px solid #2e8b57; padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 16px 0; }
+.check strong { color: #22693f; }
+.note { background: #f6f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 16px 0; font-size: 15.5px; }
+.download { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin: 20px 0; background: #f8fafc; }
+.download h2 { all: unset; display: block; font-weight: bold; font-size: 17px; margin-bottom: 6px; }
+figure { margin: 18px 0 24px; }
+img, video { max-width: 100%; }
+figure img, figure video { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); background: #222; }
+figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; line-height: 1.6; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pair figure { margin: 0; }
+.trio { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin: 18px 0 24px; }
+.trio figure { margin: 0; }
+@media (max-width: 560px) { .pair, .trio { grid-template-columns: 1fr; } }
+table { width: 100%; max-width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 15px; display: block; overflow-x: auto; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: #f3f5f7; }
+@media (max-width: 560px) { th, td { min-width: 6.5em; } }
+pre { max-width: 100%; background: #1f2328; color: #e6edf3; padding: 14px 16px; border-radius: 6px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 12px 0 18px; }
+pre code { background: none; padding: 0; color: inherit; word-break: normal; }
+nav.toc { border: 1px solid var(--line); border-radius: 8px; padding: 12px 18px; margin: 24px 0; font-size: 15px; }
+nav.toc ol { margin: 6px 0 0; }
+footer { margin-top: 72px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
+details.hint { border: 1px solid var(--line); border-radius: 6px; padding: 8px 14px; margin: 10px 0; background: #fafbfc; }
+details.hint summary { cursor: pointer; font-weight: bold; }
+details.hint[open] summary { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<main>
+<header class="page-head">
+<p class="series">レベルデザイン基礎 演習 H07</p>
+<h1>第7回：Layout Group で整列する</h1>
+<p class="date">2026-12-10</p>
+</header>
+
+<section class="download">
+<h2>本日の配布物</h2>
+<p><a href="H07_LayoutGroup.unitypackage" download>H07_LayoutGroup.unitypackage</a>（作例 Ex01〜Ex08 のシーン 9 本、12 本のスクリプト、背景の絵 1 枚、SafeArea 用のスクリプト）</p>
+<p style="margin:0">前回までの <strong>DesignPrinciples2026</strong> プロジェクトをそのまま使います。取り込み方は、このページの 1 章の最初に書いています。</p>
+</section>
+
+<p>今日は、RPG の「持ち物画面」を 1 枚用意して、手で置いた部品を、規則で並ぶ部品に 1 か所ずつ直していきます。タブをそろえ、拾ったアイテムを格子に並べ、40 個に増えても下まで届くようにし、かたまりの間隔を決め、説明の欄を中身に合わせ、決定ボタンを広げ、背景の絵の上でも文字が読めるようにします。最後は、手で置いた SHOP の画面を、自分で組み直します。</p>
+<p>同じ日の講義（D07、原理編 第7章「レイアウトと視線誘導」）で聞いた近接・類同・整列・グリッド・図と地・Z パターンを、ここでは Unity の Layout Group という道具で、自分の手で再現します。章は、これまでと同じく三つの層の順に並べています。配布シーンの名前（Ex01〜Ex08）は、章の中で一緒に書いています。</p>
+
+<nav class="toc">
+<strong>目次</strong>
+<ol start="0">
+<li><a href="#ch0">はじめに：三つの層と、今日の問い</a></li>
+<li><a href="#ch1">準備：取り込み、画面の構造、手で置いたタブをそろえる</a></li>
+<li><a href="#ch2">体験の層：拾ったアイテムが、重ならず、下まで届く</a></li>
+<li><a href="#ch3">情報の層：かたまりを見せる、説明を切らさない</a></li>
+<li><a href="#ch4">見た目の層：決定ボタンと、背景の上の文字</a></li>
+<li><a href="#ch5">スクリプトを読む</a></li>
+<li><a href="#ch6">やってみよう：手置きの SHOP を組み直す</a></li>
+<li><a href="#ch7">レイアウトと視線の現場</a></li>
+<li><a href="#ch8">提出とフォーム</a></li>
+<li><a href="#ch9">まとめ</a></li>
+</ol>
+</nav>
+
+<h2 id="ch0">0. はじめに：三つの層と、今日の問い</h2>
+<p>講義 D01（原理編 第1章）では、ゲームのデザインが扱う範囲を三つの層に分けました。</p>
+<ul>
+<li><strong>体験の層</strong>：操作したときの手応えや迷いにくさ</li>
+<li><strong>情報の層</strong>：何を、どんな順番で、どれくらいの強さで見せるか</li>
+<li><strong>見た目の層</strong>：色、形、レイアウト、フォント</li>
+</ul>
+<p>前回の H06 では、画面に出す情報の強さと、押せる大きさを扱いました。今日はその続きで、置いた部品の「位置」を扱います。問いは 1 つで、「部品を手で置くのをやめて、規則で並べると、何が良くなるのか」です。</p>
+<p>講義 D07 で聞いた言葉のうち、今日の作例に出てくるものを先に並べます。</p>
+<table>
+<tr><th>言葉</th><th>意味</th><th>今日の作例</th></tr>
+<tr><td>整列</td><td>端や中心をそろえる。数ピクセルのズレは、理由の分からない違和感になる</td><td>Ex01</td></tr>
+<tr><td>グリッド</td><td>見えない格子に要素を置く。置き場所の迷いが消え、ゲームパッドのカーソルが次のマスへ動ける</td><td>Ex02・Ex03</td></tr>
+<tr><td>規則を宣言して、そろえる</td><td>手で座標を合わせると、要素が増えるたびにやり直しになる。uGUI では Layout Group で規則を宣言する</td><td>Ex01〜Ex08</td></tr>
+<tr><td>類同</td><td>似ているものは仲間に見える。アイテムのレアリティの色が例</td><td>Ex02・Ex03（スロットの色）</td></tr>
+<tr><td>近接</td><td>近くにあるものは仲間に見える。色も形も変えず、間隔だけでかたまりが生まれる</td><td>Ex04</td></tr>
+<tr><td>図と地</td><td>主役（図）と背景（地）に分かれて見える。半透明の板を 1 枚はさむと、背景が地に退く</td><td>Ex07</td></tr>
+<tr><td>視線の流れ（Z パターン）</td><td>入口は左上、出口は右下。決定ボタンは出口に置く。強調は引き算</td><td>Ex06</td></tr>
+</table>
+<p class="note">配布シーンの Ex 番号は、そのまま理解の順になっています（準備に Ex01、体験の層に Ex02・Ex03、情報の層に Ex04・Ex05、見た目の層に Ex06・Ex07、最後に Ex08）。今日は、層の順と Ex 番号の順がそろっています。</p>
+<p>題材は、RPG の持ち物画面 1 枚です。Ex01〜Ex07 は、同じ画面を 1 か所ずつ「手で置いた状態」から「規則で並ぶ状態」へ直します。各シーンは、前の作例の完成形に、この作例の変更前を足した状態で保存してあります。生徒が変えるのは、作例ごとに 1 か所だけです。</p>
+
+<h2 id="ch1">1. 準備：取り込み、画面の構造、手で置いたタブをそろえる</h2>
+<p>層の話に入る前に、配布物を取り込み、画面がどういう入れ物の中に作られているかを確かめます。そのあと、最初の作例で、手で置いた 5 つのタブを Layout Group でそろえます。</p>
+
+<h3>配布物を取り込む</h3>
+<p>配布の unitypackage を、H01 で作った DesignPrinciples2026 プロジェクト（Universal 3D のテンプレート）に取り込みます。H06 と同じ手順です。</p>
+<p class="label">手順</p>
+<ol>
+<li>Classroom の課題から <code>H07_LayoutGroup.unitypackage</code> をダウンロードします</li>
+<li>Unity で DesignPrinciples2026 プロジェクトを開きます</li>
+<li>メニューバーの <strong>Assets → Import Package → Custom Package...</strong> をクリックします</li>
+<li>開いたウィンドウで、ダウンロードした <code>H07_LayoutGroup.unitypackage</code> を選んで開きます</li>
+<li>取り込む中身の一覧が出たら、すべてにチェックが入っていることを確かめ、そのまま右下の <strong>Import</strong> をクリックします（H02 の SafeAreaRoot.cs も一覧に入っています。H02 または H06 を取り込み済みの人は、同じファイルです）</li>
+<li>Project ウィンドウで <code>Assets/Lessons/H07_LayoutGroup</code> を開き、Scenes・Scripts・Textures の 3 つのフォルダがあることを確かめます</li>
+<li>Game ビュー上部の解像度の一覧から、<strong>Full HD (1920x1080)</strong> の項目を選びます</li>
+</ol>
+<figure>
+<img src="images/ed00_project_h07_c.png" alt="Project ウィンドウ。Assets/Lessons/H07_LayoutGroup の中に Scenes・Scripts・Textures があり、Scenes には Ex01_HandPlacedTabs から Ex08_Example までの 9 つのシーンが並ぶ" loading="lazy">
+<figcaption>取り込んだ後の Project ウィンドウ。Scenes の中に、9 つのシーンが入っています</figcaption>
+</figure>
+<p class="check"><strong>確認：</strong>Project ウィンドウの <code>Assets/Lessons/H07_LayoutGroup/Scenes</code> に、Ex01_HandPlacedTabs から Ex08_Example までの 9 つのシーンがあることを確認します。</p>
+<p class="note">シーンを開いて文字が出ないときは、TextMeshPro の部品が足りていません。TMP Importer のウィンドウが出たら <strong>Import TMP Essentials</strong> をクリックします（H04〜H06 で済ませていれば不要です）。</p>
+
+<h3>画面は、セーフエリアの中に作ってある</h3>
+<p>今日の作例は、どのシーンも同じ入れ物の中に作ってあります。H02 で作った SafeArea の考え方です。操作するボタンも文字も、端が切れるかもしれない場所には置かず、SafeArea という入れ物の子にしてあります。今日は uGUI だけを使い、UI Toolkit は使いません。</p>
+<p>Hierarchy を開くと、画面の構造は次の形になっています。Ex01〜Ex07 は、どれも同じ形です。</p>
+<table>
+<tr><th>入れ物</th><th>中身</th><th>今日の担当</th></tr>
+<tr><td>Canvas → SafeArea</td><td>Title・Readout・Caption（上の文字）</td><td>Readout は「測る係」の表示欄です</td></tr>
+<tr><td>TabBar</td><td>Tab_ITEMS / Tab_EQUIP / Tab_SKILLS / Tab_MAP / Tab_SYSTEM</td><td>Ex01</td></tr>
+<tr><td>Body → PartyList</td><td>Member_ALICE / BEN / CORA（それぞれ Name・HP・MP）</td><td>Ex04</td></tr>
+<tr><td>Body → Inventory</td><td>Viewport → Content → Slot_00 …（持ち物のマス）</td><td>Ex02・Ex03</td></tr>
+<tr><td>Body → DetailPanel</td><td>ItemName・Rarity・Description・Stats</td><td>Ex05</td></tr>
+<tr><td>ButtonBar</td><td>BACK / PICKUP / USE</td><td>Ex06</td></tr>
+<tr><td>Body → Plate（Ex07 だけ）</td><td>背景の絵の上に敷く板</td><td>Ex07</td></tr>
+</table>
+<p>文字はすべて英語です（H06 と同じ）。ボタンとマスは、どれも 110 単位以上の大きさにしてあり、指で押せる大きさです。</p>
+
+<h3>手で置いたタブを、Horizontal Layout Group でそろえる</h3>
+<p class="path">Assets/Lessons/H07_LayoutGroup/Scenes/Ex01_HandPlacedTabs.unity ／ Canvas / SafeArea / TabBar</p>
+<p>持ち物画面の上に、ITEMS・EQUIP・SKILLS・MAP・SYSTEM の 5 つのタブが並んでいます。このタブは、1 つずつ座標を入れて置いてあり、見た目では分からない程度に、上端がずれ、間隔がばらついています。講義 D07 の「数ピクセルのズレは、理由の分からない違和感になる」は、こういう画面のことです。まず、ずれの大きさを数字で見ます。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>Horizontal Layout Group：子の部品を、左から右へ並べる部品です。位置は、置いた場所ではなく規則で決まります</li>
+<li>AlignMeter.cs：測る係です。タブの上端のずれと、タブどうしのすき間を測って、上の Readout に出します</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>H07_LayoutGroup → Scenes → Ex01_HandPlacedTabs</code> をダブルクリックして開きます</li>
+<li>Play ボタンを押して、上の Readout が <code>Top edges differ 12 px   Gaps 22-58 px</code> になっていることを見て、もう一度押して止めます</li>
+<li>Hierarchy で <code>Canvas</code>、<code>SafeArea</code> の左の三角を順にクリックして開き、<code>TabBar</code> をクリックします</li>
+<li>Inspector の一番下の <strong>Add Component</strong> をクリックし、検索欄に「Horizontal」と入れて、<strong>Horizontal Layout Group</strong> をクリックします</li>
+<li>Scene ビューと Game ビューで、5 つのタブがそろったことを見ます</li>
+<li>Play ボタンを押して、Readout が <code>Top edges differ 0 px   Gaps 40-40 px</code> になることを確かめ、止めます</li>
+</ol>
+<figure>
+<img src="images/ed01_hierarchy_c.png" alt="Hierarchy。Ex01_HandPlacedTabs の Canvas、SafeArea が開き、TabBar が赤枠で選ばれている。その下に Tab_ITEMS から Tab_SYSTEM まで 5 つ" loading="lazy">
+<figcaption>Hierarchy で Canvas → SafeArea を開いたところ。赤枠の TabBar をクリックします。Tab_ で始まる 5 つの子が、そろえる相手です</figcaption>
+</figure>
+<figure>
+<img src="images/ed01_hlg_inspector_c.png" alt="TabBar の Inspector。足した直後の Horizontal Layout Group。Padding、Spacing、Child Alignment、Control Child Size、Child Force Expand が並ぶ" loading="lazy">
+<figcaption>足した直後の Horizontal Layout Group。Control Child Size の Width と Height はオフ、Child Force Expand の Width と Height はオンです</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ex01_game_before.png" alt="Ex01 の Game ビュー、変更前。5 つのタブが、上端も間隔もばらばらに並び、上に Top edges differ 12 px   Gaps 22-58 px" loading="lazy">
+<figcaption>変更前。上端が 12 px ずれ、すき間は 22〜58 px とばらばらです</figcaption>
+</figure>
+<figure>
+<img src="images/ex01_game_after.png" alt="Ex01 の Game ビュー、変更後。5 つのタブの上端がそろい、等間隔に並び、上に Top edges differ 0 px   Gaps 40-40 px" loading="lazy">
+<figcaption>変更後。上端のずれは 0 px、すき間は 40 px で同じです</figcaption>
+</figure>
+</div>
+<p class="check"><strong>確認：</strong>Readout が <code>Top edges differ 0 px   Gaps 40-40 px</code> になり、5 つのタブの上端がそろって、間が等しくなったことを確認します。</p>
+
+<h4>なぜ、すき間が 40 になるのか</h4>
+<p>足した直後の Horizontal Layout Group は、Control Child Size の Width と Height がオフで、Child Force Expand の Width と Height がオンです。タブの幅 200 はそのままで、TabBar の幅 1200 を 5 等分した 240 の「マス」に、左詰めで入ります。マスの幅 240 からタブの幅 200 を引いた 40 が、すき間です。</p>
+<p>設定を変えると、並びが変わります。Child Alignment を Upper Center にすると、タブがマスの中央に寄り、左右に 20 ずつの余白ができます。Child Force Expand の Width をオフにして Spacing を 24 にすると、5 × 200 + 4 × 24 = 1096 になり、左に詰まります。</p>
+<p>手で座標を入れる方法では、タブを 1 つ足すたびに、全部の座標を入れ直すことになります。Layout Group は、足した分も、規則のとおりに並べてくれます。UI Toolkit なら、USS の <code>flex-direction: row</code> で、同じことを書けます（H06 の PauseMenu.uss で使いました）。</p>
+
+<h2 id="ch2">2. 体験の層：拾ったアイテムが、重ならず、下まで届く</h2>
+<p>アイテムを拾ったのに、持ち物の左上に積み重なって、どれがどれか分からない。アイテムが増えたのに、下の段にカーソルが届かない。プレイヤーが困る場面は、ここから始まります。この章では、インベントリを Grid Layout Group で格子に並べ、40 個に増えても、画面がついてくるようにします。</p>
+
+<h3>拾ったアイテムを、格子に並べる</h3>
+<p class="path">Assets/Lessons/H07_LayoutGroup/Scenes/Ex02_GridPickUp.unity ／ Canvas / SafeArea / Body / Inventory / Viewport / Content</p>
+<p>前の作例でタブはそろいました。今度はインベントリです。持ち物のマスは 12 個が手で置かれていて、PICK UP ボタンを押すと、マスが 1 つ増えます。増えたマスは、規則がないので、左上の (0, 0) に置かれます。重なる様子を数字で見てから、Grid Layout Group で直します。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>Grid Layout Group：子の部品を、同じ大きさのマスに、格子状に並べる部品です。Cell Size がマス 1 つの大きさ、Spacing がマスの間隔です</li>
+<li>Inventory.cs：PICK UP ボタンの動きです。ひな形（SlotTemplate）を複製して、Content の子に足し、左上に置きます。並べる仕事は、Content の Layout Group に任せます</li>
+<li>OverlapMeter.cs：測る係です。Content の子の数と、ほかの子と重なっている数を、Readout に出します</li>
+<li>ItemSlot.cs：マス 1 つの部品です。アイテムの格（Common・Rare・Epic・Legendary）ごとに、マスの色が変わります。同じ色のマスは同じ格に見えます（類同）</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex02_GridPickUp</code> をダブルクリックして開きます</li>
+<li>Play ボタンを押し、Game ビューの <strong>PICK UP</strong> を 4 回クリックします。新しいマスが左上に積み重なり、Readout が <code>Items 16   Overlapping 5</code> になります。もう一度 Play ボタンを押して止めます</li>
+<li>Hierarchy で <code>Body</code>、<code>Inventory</code>、<code>Viewport</code> の左の三角を順に開き、<code>Content</code> をクリックします</li>
+<li>Inspector の一番下の <strong>Add Component</strong> をクリックし、検索欄に「Grid」と入れて、<strong>Grid Layout Group</strong> をクリックします</li>
+<li><strong>Cell Size</strong> の X に 120、Y に 120 を入れます</li>
+<li><strong>Spacing</strong> の X に 16、Y に 16 を入れます</li>
+<li>Play ボタンを押し、PICK UP を 4 回クリックして、Readout が <code>Items 16   Overlapping 0</code> になることを確かめ、止めます</li>
+</ol>
+<figure>
+<img src="images/ed02_hierarchy_c.png" alt="Hierarchy。Body、Inventory、Viewport が開き、Content が赤枠で選ばれている。Content の下に Slot_00 から並ぶ" loading="lazy">
+<figcaption>Hierarchy で Body → Inventory → Viewport を開き、赤枠の Content をクリックします。Slot_ が並んでいる入れ物です</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ed02_grid_default_c.png" alt="Content の Inspector。足した直後の Grid Layout Group。Cell Size は 100 と 100、Spacing は 0 と 0" loading="lazy">
+<figcaption>足した直後。Cell Size は 100 × 100、Spacing は 0 × 0 です</figcaption>
+</figure>
+<figure>
+<img src="images/ed02_grid_set_c.png" alt="Content の Inspector。Grid Layout Group の Cell Size が 120 と 120、Spacing が 16 と 16" loading="lazy">
+<figcaption>入れた後。Cell Size 120 × 120、Spacing 16 × 16 です</figcaption>
+</figure>
+</div>
+<div class="trio">
+<figure>
+<img src="images/ex02_game_hand.png" alt="Ex02 の Game ビュー、開いた直後。12 個のマスが、少しずつずれた位置に並び、Items 12   Overlapping 0" loading="lazy">
+<figcaption>開いた直後。12 個のマスが手で置かれています。重なりは 0 です</figcaption>
+</figure>
+<figure>
+<img src="images/ex02_game_overlap.png" alt="Ex02 の Game ビュー。PICK UP を 4 回押した後。左上に 5 つのマスが積み重なり、Items 16   Overlapping 5" loading="lazy">
+<figcaption>PICK UP × 4。新しい 4 つと、左上の Slot_00 の 5 つが重なります</figcaption>
+</figure>
+<figure>
+<img src="images/ex02_game_grid.png" alt="Ex02 の Game ビュー。Grid を足した後に PICK UP を 4 回押した状態。マスが格子に並び、Items 16   Overlapping 0" loading="lazy">
+<figcaption>Grid を足した後の PICK UP × 4。マスが次の空きに並びます</figcaption>
+</figure>
+</div>
+<figure>
+<video controls muted loop playsinline preload="metadata" src="videos/ex02_pickup.mp4" title="PICK UP を 4 回押したときの、積み重なる様子と、Grid を足した後の並ぶ様子を比べる"></video>
+<figcaption>左は Grid の前で、PICK UP のたびに左上に積み重なります。右は Grid の後で、次の空きマスに流れて並びます（動画は無音です）</figcaption>
+</figure>
+<table>
+<tr><th>状態</th><th>Readout</th></tr>
+<tr><td>Grid の前（PICK UP × 4）</td><td><code>Items 16   Overlapping 5</code></td></tr>
+<tr><td>Grid の後（PICK UP × 4）</td><td><code>Items 16   Overlapping 0</code></td></tr>
+</table>
+<p class="check"><strong>確認：</strong>Grid を足した後は、PICK UP で増えたマスが左上に積み重ならず、次の空きマスに並ぶことを確認します。Readout の Overlapping が 0 に戻ります。</p>
+
+<h4>規則は、まだ無い部品にも効く</h4>
+<p>手で座標を入れたマスは、入れた分にしか効きません。Grid Layout Group は「マス 1 つの大きさ」と「間隔」という規則を宣言するだけなので、後から増えたマスにも、同じ規則で場所を決めます。ここが、講義 D07 の「規則を宣言して、そろえる」の中身です。</p>
+<p>列の数は、Constraint が Flexible のとき、Content の幅 664 に入るだけ並びます。マス 1 つに間隔を足した 136 で割って、(664 + 16) ÷ 136 = 5 列です。Constraint を Fixed Column Count にすると、画面の幅が変わっても、列の数は決めた数のままです。</p>
+<p class="note">この作例の手置きの配置では、矢印キーでマスを移動する動きに、大きな誤りは出ませんでした（作者が確認）。uGUI の Automatic の移動は、少しのずれには強いからです。この作例で数字にしたのは、移動の誤りではなく、増えたマスの重なりです。</p>
+
+<h3>40 個に増えても、最後の段まで届くようにする</h3>
+<p class="path">Assets/Lessons/H07_LayoutGroup/Scenes/Ex03_ScrollFit.unity ／ Canvas / SafeArea / Body / Inventory / Viewport / Content</p>
+<p>前の作例と同じインベントリで、アイテムが 40 個に増えました。Grid は付いたままです。持ち物は、ゲームパッドや矢印キーでカーソルを動かして選びます。講義 D07 では、「ゲームパッドのカーソルが、上下左右で次のマスへ動ける」ことが、格子の理由の 1 つだと聞きました。その格子の下の方へ、カーソルを動かしてみます。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>Scroll Rect：Inventory に付いています。Viewport（見える窓）の中で、Content（中身）を動かす部品です</li>
+<li>Content Size Fitter：自分の大きさを、中身の大きさに合わせる部品です。Vertical Fit を Preferred Size にすると、高さが中身にぴったりになります</li>
+<li>SlotCursor.cs：選ばれているマスに黄色の枠を重ね、枠が窓の外にあれば、Content を動かして見せます（5 章で読みます）</li>
+<li>ScrollMeter.cs：測る係です。Content の高さ、Viewport の高さ、スクロールで届くマスの数を出します</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex03_ScrollFit</code> をダブルクリックして開き、Play ボタンを押します</li>
+<li>Game ビューの最初のマス（左上）をクリックします。黄色の枠が付きます</li>
+<li>キーボードの <kbd>↓</kbd> を 5 回押します。枠が見えなくなります。Readout は <code>Content 528 px   View 560 px   Reachable 20 / 40</code> です。Play ボタンをもう一度押して止めます</li>
+<li>Hierarchy で <code>Content</code> をクリックします（Ex02 と同じ場所です）</li>
+<li>Inspector の一番下の <strong>Add Component</strong> をクリックし、検索欄に「Content Size」と入れて、<strong>Content Size Fitter</strong> をクリックします</li>
+<li><strong>Vertical Fit</strong> を <strong>Preferred Size</strong> に変えます</li>
+<li>Play ボタンを押して、最初のマスをクリックし、<kbd>↓</kbd> を 5 回押します。画面が枠についてきます。マウスのホイールで、一番下まで動くことも確かめます。Readout は <code>Content 1072 px   View 560 px   Reachable 40 / 40</code> です</li>
+</ol>
+<figure>
+<img src="images/ed03_hierarchy_c.png" alt="Hierarchy。Body、Inventory、Viewport が開き、Content が赤枠で選ばれている" loading="lazy">
+<figcaption>Ex02 と同じ Content を、赤枠で選びます</figcaption>
+</figure>
+<figure>
+<img src="images/ed03_fitter_inspector_c.png" alt="Content の Inspector。上に Grid Layout Group、下に Content Size Fitter。Horizontal Fit は Unconstrained、Vertical Fit は Preferred Size" loading="lazy">
+<figcaption>Content Size Fitter の Vertical Fit を Preferred Size にします。上の Grid は、Ex02 で足したものです</figcaption>
+</figure>
+<figure>
+<img src="images/ed03_scrollrect_inspector_c.png" alt="Inventory の Inspector。Scroll Rect の Content と Viewport、Movement Type が Clamped" loading="lazy">
+<figcaption>Inventory の Scroll Rect。Content と Viewport に、今日の入れ物が入っています</figcaption>
+</figure>
+<div class="trio">
+<figure>
+<img src="images/ex03_game_before.png" alt="Ex03 の Game ビュー、開いた直後。持ち物が 4 段分だけ見え、Readout は Content 528 px   View 560 px   Reachable 20 / 40" loading="lazy">
+<figcaption>開いた直後。Reachable は 20 / 40 です</figcaption>
+</figure>
+<figure>
+<img src="images/ex03_game_lost.png" alt="Ex03 の Game ビュー。Slot_25 を選んだが、黄色の枠が窓の外に出て見えない" loading="lazy">
+<figcaption>Fitter の前に ↓ × 5。枠が窓の外へ出て、見えなくなります</figcaption>
+</figure>
+<figure>
+<img src="images/ex03_game_after.png" alt="Ex03 の Game ビュー。Fitter の後に Slot_25 を選んだ状態。画面が動いて、黄色の枠が見え、Reachable 40 / 40" loading="lazy">
+<figcaption>Fitter の後に ↓ × 5。画面がついてきて、枠が見えます。Reachable は 40 / 40 です</figcaption>
+</figure>
+</div>
+<figure>
+<video controls muted loop playsinline preload="metadata" src="videos/ex03_scroll.mp4" title="Fitter の前と後で、矢印キーを 5 回押したときの見え方を比べる"></video>
+<figcaption>左は Fitter の前で、↓ を 5 回押すと枠が窓の外へ消えます。右は Fitter の後で、画面がついてきます（動画は無音です）</figcaption>
+</figure>
+<p class="check"><strong>確認：</strong>Fitter を足した後は、<kbd>↓</kbd> を 5 回押しても枠が窓の中に見え続け、Readout が <code>Reachable 40 / 40</code> になることを確認します。</p>
+
+<h4>内容の高さは、中身が決める</h4>
+<p>Fitter を付ける前の Content は、高さが 528 のままでした。窓（Viewport）は 560 なので、中身の方が小さく、スクロールで動かせる幅は 0 です。40 個のマスは 8 段あるのに、下の 4 段は、窓の外にはみ出して、届きません。Reachable の 20 は、見える 4 段 × 5 列です。</p>
+<p>Fitter を付けると、高さは、8 段 × 120 + 7 × 16 = 1072 になります。動かせる幅は、1072 − 560 = 512 です。中身が増えれば、Content が自分で伸びます。</p>
+<p>Content Size Fitter は、<strong>並べる側</strong>（Layout Group が付いた親）に付けます。並べられる子に付けると、Inspector に警告が出ます。</p>
+<figure>
+<img src="images/ed03_fitter_child_warning_c.png" alt="Inspector。Content Size Fitter の上に黄色の警告の枠が出て、Parent has a type of layout group component. A child of a layout group should not have a Content Size Fitter component, since it should be driven by the layout group. と書かれている" loading="lazy">
+<figcaption>Layout Group の子に Content Size Fitter を付けたときの警告です。「並べられる側に付けてはいけない」と書かれています</figcaption>
+</figure>
+
+<h2 id="ch3">3. 情報の層：かたまりを見せる、説明を切らさない</h2>
+<p>パーティの 3 人の名前・HP・MP が、どれがどの人のものか分からない。アイテムの説明が、途中で切れている。いま見せたい情報が、読めなかったり、散らばって見えたりするときの直し方です。この章では、間隔でかたまりを作り、パネルを中身の高さに合わせます。</p>
+
+<h3>間隔だけで、3 人のかたまりに見せる</h3>
+<p class="path">Assets/Lessons/H07_LayoutGroup/Scenes/Ex04_Proximity.unity ／ Canvas / SafeArea / Body / PartyList</p>
+<p>前回（H06）は、指で押しやすくするために Spacing を変えました。今日は、仲間に見せるために変えます。左のパーティ欄には、ALICE・BEN・CORA の名前・HP・MP が、同じ間隔で、縦に 9 行並んでいます。色も形も変えずに、間隔だけで、3 人のかたまりに見せます。講義 D07 の「近接は、予算ゼロの改善」です。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>Vertical Layout Group：子の部品を、上から下へ並べる部品です。PartyList に 1 つ、Member_ALICE・BEN・CORA にそれぞれ 1 つ、計 4 つ付いています（入れ子です）</li>
+<li>Spacing：並ぶ部品の間隔です。外側（PartyList）の Spacing は、かたまりどうしの間隔、内側（Member_）の Spacing は、かたまりの中の間隔を決めます</li>
+<li>GapMeter.cs：測る係です。かたまりの中の間隔（Inside）と、かたまりどうしの間隔（Between）、その比を出します</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex04_Proximity</code> をダブルクリックして開きます</li>
+<li>Play ボタンを押して、Readout が <code>Inside 8 px   Between 8 px   x1.0</code> になっていることを見て、止めます</li>
+<li>Hierarchy で <code>Body</code> の左の三角を開き、<code>PartyList</code> をクリックします。PartyList の三角を開き、<code>Member_ALICE</code> の下に Name・HP・MP があることも見ておきます</li>
+<li>Inspector の <strong>Vertical Layout Group</strong> の <strong>Spacing</strong> を、8 から 40 に変えます</li>
+<li>Play ボタンを押して、Readout が <code>Inside 8 px   Between 40 px   x5.0</code> になることを確かめ、止めます</li>
+</ol>
+<figure>
+<img src="images/ed04_hierarchy_c.png" alt="Hierarchy。Body が開き、PartyList が赤枠で選ばれ、その下に Member_ALICE があり、Name・HP・MP が並ぶ" loading="lazy">
+<figcaption>PartyList を赤枠で選びます。下の Member_ALICE を開くと、Name・HP・MP が入っています</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ed04_vlg_party_c.png" alt="PartyList の Inspector。Vertical Layout Group の Padding と Spacing。Spacing は 8" loading="lazy">
+<figcaption>PartyList の Vertical Layout Group。ここの Spacing を 40 にします</figcaption>
+</figure>
+<figure>
+<img src="images/ed04_vlg_member_c.png" alt="Member_ALICE の Inspector。Vertical Layout Group の Padding と Spacing。Spacing は 8" loading="lazy">
+<figcaption>Member_ALICE の Vertical Layout Group。かたまりの中の間隔は 8 のままです</figcaption>
+</figure>
+</div>
+<div class="pair">
+<figure>
+<img src="images/ex04_game_before.png" alt="Ex04 の Game ビュー、変更前。ALICE・BEN・CORA の 9 行が同じ間隔で並び、Inside 8 px   Between 8 px   x1.0" loading="lazy">
+<figcaption>変更前。9 行が同じ間隔で並び、どこで人が変わるのか見分けにくい状態です</figcaption>
+</figure>
+<figure>
+<img src="images/ex04_game_after.png" alt="Ex04 の Game ビュー、変更後。3 人ごとに間が空き、3 つのかたまりに見え、Inside 8 px   Between 40 px   x5.0" loading="lazy">
+<figcaption>変更後。3 人ごとに間が空いて、3 つのかたまりに見えます</figcaption>
+</figure>
+</div>
+<p class="check"><strong>確認：</strong>Readout が <code>Inside 8 px   Between 40 px   x5.0</code> になり、名前・HP・MP が、3 人ぶんの 3 つのかたまりに見えることを確認します。</p>
+<p>時間があれば、Member_ALICE・BEN・CORA を <kbd>Cmd</kbd>（Windows は <kbd>Ctrl</kbd>）を押しながらクリックして 3 つ選び、Vertical Layout Group の Spacing を 2 にしてみましょう。かたまりの中が詰まり、Between との差が、さらに目立ちます。</p>
+
+<h4>外の Spacing と、内の Spacing</h4>
+<p>入れ子にした Layout Group では、外の Spacing が「かたまりの間」、内の Spacing が「かたまりの中」を決めます。かたまりの中を 8、かたまりの間を 40 にすると、比は 40 ÷ 8 = 5 倍です。この比が大きいほど、かたまりに見えます（近接）。</p>
+<p>顔と HP・MP を、キャラクターごとに寄せ、隣のキャラクターとの間を広めに空ける。講義 D07 の「パーティ表示」の例を、そのまま Layout Group の言葉にすると、こうなります。入れ子を 1 段にして、全部同じ間隔で並べてしまうと、「誰の HP か」を、行を数えて探すことになります。</p>
+
+<h3>説明が切れないように、パネルを中身に合わせる</h3>
+<p class="path">Assets/Lessons/H07_LayoutGroup/Scenes/Ex05_FitPanel.unity ／ Canvas / SafeArea / Body / DetailPanel</p>
+<p>前の作例と同じ画面の、右の欄です。選んだアイテムの名前・格・説明・数値が出る DetailPanel は、高さが 240 に決めてあります。DRAGON BLADE のように説明が長いアイテムを選ぶと、説明が、途中で切れます。Ex03 と同じ Content Size Fitter で直します。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>Vertical Layout Group（DetailPanel に付いています）：子の文字を、上から下へ並べます。Control Child Size の Height がオンなので、子の文字の高さを、親が集計できます</li>
+<li>Content Size Fitter：その集計を、パネル自身の高さにします。親子で役割が分かれています</li>
+<li>ItemDetail.cs：選ばれているアイテムの名前・格・説明・数値を、右の欄に出します</li>
+<li>FitMeter.cs：測る係です。パネルの高さ（Panel）と、中身が必要とする高さ（Needs）を比べます。足りないときは <code>CUT</code> が出ます</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex05_FitPanel</code> をダブルクリックして開き、Play ボタンを押します</li>
+<li>DRAGON BLADE の説明が途中で切れていて、Readout が <code>Panel 240 px   Needs 349 px   CUT 109 px</code> のように、<code>CUT</code> つきになっていることを見て、止めます</li>
+<li>Hierarchy で <code>Body</code> の左の三角を開き、<code>DetailPanel</code> をクリックします</li>
+<li>Inspector の一番下の <strong>Add Component</strong> をクリックし、検索欄に「Content Size」と入れて、<strong>Content Size Fitter</strong> をクリックします</li>
+<li><strong>Vertical Fit</strong> を <strong>Preferred Size</strong> に変えます</li>
+<li>Play ボタンを押して、Readout が <code>OK</code> になり、説明が最後まで出ることを確かめます。Game ビューのマスをクリックするか、矢印キーで POTION などを選ぶと、パネルが縮みます。そのあと止めます</li>
+</ol>
+<figure>
+<img src="images/ed05_hierarchy_c.png" alt="Hierarchy。Body が開き、DetailPanel が赤枠で選ばれ、その下に ItemName・Rarity・Description・Stats が並ぶ" loading="lazy">
+<figcaption>DetailPanel を赤枠で選びます。下の 4 つの文字が、パネルの中身です</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ed05_vlg_detail_c.png" alt="DetailPanel の Inspector。Vertical Layout Group の Control Child Size の Height がオン" loading="lazy">
+<figcaption>DetailPanel の Vertical Layout Group。Control Child Size の Height がオンです</figcaption>
+</figure>
+<figure>
+<img src="images/ed05_fitter_inspector_c.png" alt="DetailPanel の Inspector。足した後の Content Size Fitter。Vertical Fit は Preferred Size" loading="lazy">
+<figcaption>足した後の Content Size Fitter。Vertical Fit を Preferred Size にします</figcaption>
+</figure>
+</div>
+<div class="trio">
+<figure>
+<img src="images/ex05_game_cut.png" alt="Ex05 の Game ビュー、変更前。DRAGON BLADE の説明が途中で切れ、Readout に CUT が出ている" loading="lazy">
+<figcaption>変更前。説明が途中で切れ、Readout に CUT が出ます</figcaption>
+</figure>
+<figure>
+<img src="images/ex05_game_fit_long.png" alt="Ex05 の Game ビュー、Fitter の後。DRAGON BLADE の説明が最後まで出て、Readout は OK" loading="lazy">
+<figcaption>変更後。説明が最後まで出て、Readout は OK です</figcaption>
+</figure>
+<figure>
+<img src="images/ex05_game_fit_short.png" alt="Ex05 の Game ビュー、Fitter の後。POTION を選び、パネルが短くなっている" loading="lazy">
+<figcaption>POTION を選ぶと、パネルが縮みます</figcaption>
+</figure>
+</div>
+<figure>
+<video controls muted loop playsinline preload="metadata" src="videos/ex05_detail.mp4" title="Fitter の後に、矢印キーで 4 つのアイテムを選び、パネルの高さが変わる様子"></video>
+<figcaption>アイテムを選ぶたびに、パネルの高さが中身に合わせて変わります（動画は無音です）</figcaption>
+</figure>
+<p class="check"><strong>確認：</strong>Readout の Panel と Needs が同じ数字（DRAGON BLADE は 349）になって <code>OK</code> が出ること、POTION のような短い説明のアイテムを選ぶと、パネルが縮む（220）ことを確認します。</p>
+
+<h4>親が集計し、Fitter が高さにする</h4>
+<p>パネルの高さを、文字の量に合わせて毎回数字で入れる方法は、アイテムが増えるたびに、やり直しになります。Vertical Layout Group は、子の文字それぞれが必要とする高さと、間隔、余白を足して、「全部入る高さ」を集計します。Content Size Fitter は、その集計を、パネル自身の高さにする係です。</p>
+<p>講義 D07 では、余白は「埋めるものではなく使うもの」と聞きました。パネルの 4 辺の余白（Padding 24）も、Layout Group が毎回同じ規則で確保します。文字の量が変わっても、余白の取り方は変わりません。</p>
+
+<h2 id="ch4">4. 見た目の層：決定ボタンと、背景の上の文字</h2>
+<p>下の 3 つのボタンが、全部同じ幅で、どれを押せばよいか分からない。背景の絵の上に載せたら、パーティの文字が背景に食われて読めない。この章では、決定ボタンを広げて視線の出口にし、半透明の板で背景を地に退かせます。</p>
+
+<h3>決定ボタンだけを、広げる</h3>
+<p class="path">Assets/Lessons/H07_LayoutGroup/Scenes/Ex06_FlexibleWidth.unity ／ Canvas / SafeArea / ButtonBar / USE</p>
+<p>前回（H06）は、Layout Element の Preferred Height を使って、ボタンの高さを決めました。今日は、Flexible Width を使います。BACK・PICK UP・USE の 3 つは、同じ幅で並んでいます。決定のボタンである USE だけを広げると、視線の流れの終点が、強くなります。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>Horizontal Layout Group（ButtonBar に付いています）：3 つのボタンを横に並べます。Child Force Expand の Width がオンなので、余った幅を、ボタンが分け合います</li>
+<li>Layout Element：並べられる側（ボタン）が、自分の希望を親に伝える部品です。Flexible Width は、余った幅を、ほかのボタンの何倍もらうかの比です</li>
+<li>WidthMeter.cs：測る係です。3 つのボタンの幅を出します</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex06_FlexibleWidth</code> をダブルクリックして開きます</li>
+<li>Play ボタンを押して、Readout が <code>BACK 384   PICK UP 384   USE 384</code> になっていることを見て、止めます</li>
+<li>Hierarchy で <code>ButtonBar</code> の左の三角を開き、<code>USE</code> をクリックします</li>
+<li>Inspector の <strong>Layout Element</strong> の <strong>Flexible Width</strong> のチェックをオンにして、<code>2</code> を入れます（Layout Element は、行ごとにチェックボックスがあり、Flexible Width はチェックを入れると、値を入れる欄が出ます）</li>
+<li>Play ボタンを押して、Readout が <code>BACK 348   PICK UP 348   USE 456</code> になることを確かめ、止めます</li>
+</ol>
+<figure>
+<img src="images/ed06_hierarchy_c.png" alt="Hierarchy。ButtonBar が開き、USE が赤枠で選ばれている。上に BACK と PICKUP" loading="lazy">
+<figcaption>ButtonBar の下の USE を、赤枠で選びます</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ed06_le_before_c.png" alt="USE の Inspector。Layout Element の Preferred Width から Flexible Width の行。Flexible Width はオフ" loading="lazy">
+<figcaption>変更前。Flexible Width はオフです</figcaption>
+</figure>
+<figure>
+<img src="images/ed06_le_after_c.png" alt="USE の Inspector。Layout Element の Flexible Width がオンで 2" loading="lazy">
+<figcaption>変更後。Flexible Width をオンにして 2 を入れます</figcaption>
+</figure>
+</div>
+<figure>
+<img src="images/ed06_hlg_bar_c.png" alt="ButtonBar の Inspector。Horizontal Layout Group の Spacing が 24、Child Force Expand の Width がオン" loading="lazy">
+<figcaption>ButtonBar の Horizontal Layout Group。Spacing は 24、Child Force Expand の Width はオンです</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ex06_game_before.png" alt="Ex06 の Game ビュー、変更前。下の 3 つのボタンが同じ幅で並び、BACK 384   PICK UP 384   USE 384" loading="lazy">
+<figcaption>変更前。3 つとも 384 で、どれも同じ強さです</figcaption>
+</figure>
+<figure>
+<img src="images/ex06_game_after.png" alt="Ex06 の Game ビュー、変更後。右下の USE だけが広く、BACK 348   PICK UP 348   USE 456" loading="lazy">
+<figcaption>変更後。右下の USE だけが 456 に広がります</figcaption>
+</figure>
+</div>
+<p class="check"><strong>確認：</strong>Readout が <code>BACK 348   PICK UP 348   USE 456</code> になり、右下の USE だけが広くなったことを確認します。</p>
+
+<h4>余りを、比で分ける</h4>
+<p>ButtonBar の幅は 1200 で、ボタンの最小の幅は 240 です。3 つのボタンと、2 つの間隔（24 × 2）を引いた余りが、1200 − (3 × 240 + 2 × 24) = 432 です。Flexible が全部 1 のときは、432 を 3 等分して、144 ずつ足し、各 384 になります。</p>
+<p>USE の Flexible Width を 2 にすると、比は 1 : 1 : 2 で、432 ÷ 4 = 108 が 1 の分です。BACK と PICK UP は 240 + 108 = 348、USE は 240 + 216 = 456 になります。</p>
+<p>決定のボタンを右下に置くのは、講義 D07 の「入口は左上、出口は右下」に沿っています。出口にあるボタンが広いと、迷わず進めます。ただし、Z パターンは、もともと文章の多い印刷物の考え方で、ゲームの画面には目安にとどまります。そして、動きや光と同じで、広さも、全部に使えば意味が消えます。強調は、引き算です。</p>
+
+<h3>背景の絵の上に、板を 1 枚はさむ</h3>
+<p class="path">Assets/Lessons/H07_LayoutGroup/Scenes/Ex07_FigureGround.unity ／ Canvas / SafeArea / Body / Plate</p>
+<p>前の作例と同じ画面の後ろに、フィールドの絵（小さな色のタイルを敷いたもの）を敷きました。パーティの文字が、背景に食われて読みにくくなっています。講義 D07 の「背景が強すぎるとき」の例です。背景を暗くする、ぼかす、半透明の板を 1 枚はさむ、のうち、今日は板を使います。</p>
+<p class="label">使うもの</p>
+<ul>
+<li>Plate：Body の中の、半透明の板です。濃い青みのある黒で、不透明度（Image の Color の A）だけを変えます</li>
+<li>Backdrop：背景の絵です。色が 6 種類あり、板の後ろに敷いてあります</li>
+<li>PlateMeter.cs：測る係です。背景の 6 色それぞれに板を重ねたとき、白い文字のコントラスト比がいちばん悪くなる値（Worst contrast）を出します。4.5 : 1 が本文の目安です</li>
+</ul>
+<p class="label">手順</p>
+<ol>
+<li>Project ウィンドウで <code>Scenes/Ex07_FigureGround</code> をダブルクリックして開きます</li>
+<li>Play ボタンを押して、Readout が <code>Plate alpha 0.00   Worst contrast 1.2 : 1   need 4.5</code> になっていることを見て、止めます</li>
+<li>Hierarchy で <code>Body</code> の左の三角を開き、<code>Plate</code> をクリックします</li>
+<li>Inspector の <strong>Image</strong> の <strong>Color</strong> の色の帯をクリックします</li>
+<li>開いた Color の窓で、<strong>A</strong> の欄を <code>220</code> にします（Color の窓は、初めは RGB 0-255 の表示で、A も 0〜255 の数字です）</li>
+<li>Play ボタンを押して、Readout が <code>Plate alpha 0.86   Worst contrast 12.5 : 1   OK</code> になることを確かめます。A を 128 にした値とも、比べてみましょう</li>
+</ol>
+<figure>
+<img src="images/ed07_hierarchy_c.png" alt="Hierarchy。Body が開き、Backdrop の下に Plate が赤枠で選ばれている" loading="lazy">
+<figcaption>Body の中の Plate を、赤枠で選びます。上の Backdrop が、背景の絵です</figcaption>
+</figure>
+<figure>
+<img src="images/ed07_plate_inspector_c.png" alt="Plate の Inspector。Image の Color の行。色は濃い青みの黒で、A は 0" loading="lazy">
+<figcaption>Plate の Image。Color の A を、0 から 220 に変えます</figcaption>
+</figure>
+<figure>
+<img src="images/ed07_colorpicker.png" alt="Color の窓。RGB 0-255 の表示で、A の欄が 220 になっている" loading="lazy">
+<figcaption>Color の窓で A を 220 にします。R・G・B と同じく、0〜255 の数字です</figcaption>
+</figure>
+<div class="trio">
+<figure>
+<img src="images/ex07_game_before.png" alt="Ex07 の Game ビュー、A が 0。背景の絵の上で、パーティの文字が埋もれ、Plate alpha 0.00   Worst contrast 1.2 : 1   need 4.5" loading="lazy">
+<figcaption>A が 0。文字が背景に埋もれます。1.2 : 1 です</figcaption>
+</figure>
+<figure>
+<img src="images/ex07_game_half.png" alt="Ex07 の Game ビュー、A が約半分。文字は少し読めるが、背景が透けている" loading="lazy">
+<figcaption>A が約半分。まだ背景が強く、約 4 : 1 で、4.5 に届きません</figcaption>
+</figure>
+<figure>
+<img src="images/ex07_game_after.png" alt="Ex07 の Game ビュー、A が 220。背景が暗くなり、文字がはっきり読め、Plate alpha 0.86   Worst contrast 12.5 : 1   OK" loading="lazy">
+<figcaption>A が 220。背景が地に退き、文字がはっきり読めます。12.5 : 1 です</figcaption>
+</figure>
+</div>
+<table>
+<tr><th>Plate の A</th><th>不透明度</th><th>Worst contrast（白い文字）</th></tr>
+<tr><td>0</td><td>0.00</td><td>1.2 : 1（need 4.5）</td></tr>
+<tr><td>約半分（128）</td><td>約 0.50</td><td>約 4 : 1（4.5 に届かない）</td></tr>
+<tr><td>220</td><td>0.86</td><td>12.5 : 1（OK）</td></tr>
+</table>
+<p class="check"><strong>確認：</strong>A が 220 のとき、フィールドの絵の上でも、パーティの文字が読め、Readout が <code>12.5 : 1   OK</code> になることを確認します。</p>
+
+<h4>板が、背景を「地」に退かせる</h4>
+<p>視界は、自動的に、主役（図）と背景（地）に分かれます。背景の絵が強いと、文字が図にならず、地に埋もれます。半透明の板を 1 枚はさむと、背景の明るさと色の差が弱まり、背景が地に退いて、文字が図に立ちます。講義 D07 の言い方では、どれも「背景を地に退かせる操作」です。</p>
+<p>画面の感覚だけでなく、数字でも確かめられます。コントラスト比は、文字と背景の明るさの比で、4.5 : 1 が本文の目安です。次回の D08 で、色の選び方と一緒に、詳しく扱います。</p>
+<p class="note">PlateMeter の数字は、あくまで目安です。板の色と背景の色を、sRGB の値のまま不透明度で混ぜて、白い文字だけで測っています。このプロジェクトの色空間は Linear なので、実際の画面の混ざり方とは、少し違います。</p>
+
+<h2 id="ch5">5. スクリプトを読む</h2>
+<p>今日の作例は、Inspector で部品を足したり、値を変えたりするだけで進められる所が多く、スクリプトは短くて済んでいます。12 本のうち、授業で全文を読むのは、SlotCursor.cs（選んだマスに枠を重ね、窓の外なら見せる）と OverlapMeter.cs（重なりを数える測る係）の 2 本です。ほかの 10 本は、折りたたんでありますので、授業のあとで、コメントを手がかりに読んでみましょう。</p>
+<p class="note">どのスクリプトも配布物に入っているので、書き写す必要はありません。ここに載せているのは、配布物と同じ内容です。SafeAreaRoot.cs は H02 で読んだものと同じなので、今日は読みません。</p>
+<p>どのスクリプトにも共通して、毎フレームの処理で文字列を作らないようにしています（<code>SetText</code> に書式と数字を渡します）。文字列の連結は、PICK UP を押したときだけです。測る係は、Play 中の LateUpdate で測り、値が変わったときだけ表示を書き換えます。</p>
+
+<h3>SlotCursor.cs：選んだマスに枠を重ね、窓の外なら見せる</h3>
+<p class="path">Assets/Lessons/H07_LayoutGroup/Scripts/SlotCursor.cs ／ Ex02〜Ex07</p>
+<p>キーやゲームパッドで選ばれているマスに、黄色の枠（cursor）を重ねます。そのマスが Viewport の外にあれば、Content を動かして見せます。Ex03 で、Fitter の前は枠が消え、後は画面がついてきたのは、この部品の仕事です。</p>
+<pre><code>using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+/// 選ばれているスロットに枠(cursor)を重ね、ビューポートの外にあればスクロールして見せる。
+/// 選択が外れたら(背景をクリックしたなど)最後のスロットを選び直す。キーやゲームパッドの操作が途切れないように。
+public class SlotCursor : MonoBehaviour
+{
+    public ScrollRect scroll;
+    public RectTransform cursor;
+    public float margin = 8f;
+
+    ItemSlot _current;
+    GameObject _lastSelected;
+    readonly Vector3[] _c = new Vector3[4];
+
+    public ItemSlot Current =&gt; _current;
+
+    void LateUpdate()
+    {
+        var es = EventSystem.current;
+        if (es == null)
+            return;
+        var selected = es.currentSelectedGameObject;
+        if (selected == null)
+        {
+            if (_current != null &amp;&amp; _current.gameObject.activeInHierarchy)
+                es.SetSelectedGameObject(_current.gameObject);
+            return;
+        }
+        if (selected == _lastSelected)
+            return;
+        _lastSelected = selected;
+        var slot = selected.GetComponent&lt;ItemSlot&gt;();   // 選択が変わったときだけ
+        if (slot == null || slot.transform.parent != scroll.content)
+            return;
+        _current = slot;
+        cursor.SetParent(slot.transform, false);
+        cursor.anchorMin = Vector2.zero;
+        cursor.anchorMax = Vector2.one;
+        cursor.offsetMin = new Vector2(-8f, -8f);
+        cursor.offsetMax = new Vector2(8f, 8f);
+        cursor.gameObject.SetActive(true);
+        Reveal((RectTransform)slot.transform);
+    }
+
+    // スロットがビューポートの外なら、内容を動かして見せる。動かせる範囲は 0 〜(内容の高さ − ビューの高さ)
+    void Reveal(RectTransform slot)
+    {
+        var view = scroll.viewport;
+        var content = scroll.content;
+        slot.GetWorldCorners(_c);
+        float top = view.InverseTransformPoint(_c[1]).y;
+        float bottom = view.InverseTransformPoint(_c[0]).y;
+        Rect r = view.rect;
+        float shift = 0f;
+        if (top &gt; r.yMax - margin) shift = top - (r.yMax - margin);
+        else if (bottom &lt; r.yMin + margin) shift = bottom - (r.yMin + margin);
+        if (shift == 0f)
+            return;
+        float range = Mathf.Max(0f, content.rect.height - r.height);
+        var p = content.anchoredPosition;
+        p.y = Mathf.Clamp(p.y - shift, 0f, range);
+        content.anchoredPosition = p;
+        scroll.velocity = Vector2.zero;
+    }
+}</code></pre>
+<table>
+<tr><th>どこ</th><th>何をしているか</th></tr>
+<tr><td><code>LateUpdate</code> の前半</td><td>選択が外れたとき（背景をクリックしたなど）は、最後に選んでいたマスを選び直します。キーやゲームパッドの操作が途切れないようにするためです</td></tr>
+<tr><td><code>selected == _lastSelected</code></td><td>選択が変わっていないフレームは、何もしません。毎フレーム <code>GetComponent</code> を呼ばないための見張りです</td></tr>
+<tr><td><code>cursor.SetParent</code></td><td>枠を、選ばれたマスの子にします。マスに重ねて、同じ大きさにします（外側に 8 ずつはみ出します）</td></tr>
+<tr><td><code>Reveal</code></td><td>マスの上端・下端を、Viewport の座標で測り、窓の外なら、その分だけ Content を動かします。動かせる範囲は 0 〜（Content の高さ − Viewport の高さ）です。Fitter が無いと、この範囲が 0 になり、動かせません</td></tr>
+</table>
+
+<h3>OverlapMeter.cs：重なりを数える</h3>
+<p class="path">Assets/Lessons/H07_LayoutGroup/Scripts/OverlapMeter.cs ／ Ex02</p>
+<p>Content の子（アクティブなもの）の数と、ほかの子と重なっている数を数えて、Readout に出します。Ex02 の <code>Overlapping</code> の正体です。</p>
+<pre><code>using TMPro;
+using UnityEngine;
+
+/// content の子(アクティブなもの)の数と、ほかの子と重なっている数を表示する(Ex02)。接しているだけは重なりにしない。
+public class OverlapMeter : MonoBehaviour
+{
+    public RectTransform content;
+    public TMP_Text label;
+
+    readonly Rect[] _rects = new Rect[64];
+    readonly Vector3[] _c = new Vector3[4];
+    int _items = -1, _over = -1;
+
+    public int Items =&gt; _items;
+    public int Overlapping =&gt; _over;
+
+    void LateUpdate()
+    {
+        int n = 0;
+        for (int i = 0; i &lt; content.childCount &amp;&amp; n &lt; _rects.Length; i++)
+        {
+            var child = content.GetChild(i);
+            if (!child.gameObject.activeSelf)
+                continue;
+            ((RectTransform)child).GetWorldCorners(_c);
+            Vector3 min = content.InverseTransformPoint(_c[0]);
+            Vector3 max = content.InverseTransformPoint(_c[2]);
+            _rects[n++] = Rect.MinMaxRect(min.x + 1f, min.y + 1f, max.x - 1f, max.y - 1f);
+        }
+        int over = 0;
+        for (int i = 0; i &lt; n; i++)
+            for (int j = 0; j &lt; n; j++)
+                if (i != j &amp;&amp; _rects[i].Overlaps(_rects[j])) { over++; break; }
+        if (n == _items &amp;&amp; over == _over)
+            return;
+        _items = n; _over = over;
+        label.SetText("Items {0}   Overlapping {1}", n, over);
+    }
+}</code></pre>
+<table>
+<tr><th>どこ</th><th>何をしているか</th></tr>
+<tr><td><code>Rect.MinMaxRect(... + 1f ... - 1f)</code></td><td>各マスの四角を、1 ずつ内側にします。ちょうど接しているだけのマスは、重なりに数えないためです</td></tr>
+<tr><td>二重の <code>for</code></td><td>全部の組み合わせで、四角が重なるかを調べます。ほかのどれかと重なっていれば、そのマスは 1 と数えます。Ex02 で 5 になったのは、新しい 4 つと Slot_00 です</td></tr>
+<tr><td><code>if (n == _items &amp;&amp; over == _over) return;</code></td><td>数が変わっていなければ、文字を書き換えません</td></tr>
+</table>
+
+<h3>ほかの 10 本</h3>
+<details class="hint">
+<summary>ItemSlot.cs：マス 1 つの部品。名前・格・説明・数値を持ち、格の色で塗る</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public enum Rarity { Common, Rare, Epic, Legendary }
+
+/// インベントリのスロット 1 つ。アイテムの名前・格・説明・数値を持ち、格の色で塗る(類同: 同じ色は同じ格に見える)。
+public class ItemSlot : MonoBehaviour
+{
+    public string itemName;
+    public Rarity rarity;
+    [TextArea(2, 6)] public string description;
+    public string stats;
+    public Image background;
+    public TMP_Text label;
+
+    public static readonly Color[] RarityColors =
+    {
+        new Color(0.42f, 0.45f, 0.52f),   // Common 灰
+        new Color(0.25f, 0.50f, 0.95f),   // Rare 青
+        new Color(0.62f, 0.36f, 0.90f),   // Epic 紫
+        new Color(0.95f, 0.72f, 0.20f),   // Legendary 金
+    };
+    public static readonly string[] RarityNames = { "COMMON", "RARE", "EPIC", "LEGENDARY" };
+    static readonly Color DarkLabel = new Color(0.12f, 0.12f, 0.15f);   // 金の上の文字は暗くする
+
+    public const int KindCount = 8;
+    static readonly string[] Names = { "DRAGON BLADE", "POTION", "ETHER", "IRON SHIELD", "STAR CHARM", "BOMB", "MAGE HAT", "PHOENIX FEATHER" };
+    static readonly Rarity[] Rarities = { Rarity.Legendary, Rarity.Common, Rarity.Rare, Rarity.Common, Rarity.Epic, Rarity.Common, Rarity.Rare, Rarity.Legendary };
+    static readonly string[] Descriptions =
+    {
+        "A sword forged in the breath of an ancient dragon. Its edge burns with a quiet red light, and it grows heavier in the hands of anyone who fights only for themselves. Merchants refuse to price it.",
+        "Restores 50 HP.",
+        "Restores 30 MP. Tastes like rain.",
+        "A plain shield. Dented, but honest.",
+        "Raises luck while you keep walking forward. Falls silent if you run away from a battle twice in a row.",
+        "Deals 80 damage to all enemies.",
+        "A hat that remembers every spell its owners have cast.",
+        "Revives a fallen ally with full HP. It is warm to the touch, even in snow, and it glows faintly when someone nearby is about to give up.",
+    };
+    static readonly string[] Stats = { "ATK +48   FIRE +20", "HEAL 50", "MP +30", "DEF +12", "LUCK +15", "DMG 80", "INT +10", "REVIVE" };
+
+    public void Apply(int kind)
+    {
+        kind = ((kind % KindCount) + KindCount) % KindCount;
+        Set(Names[kind], Rarities[kind], Descriptions[kind], Stats[kind]);
+    }
+
+    // 作るときと拾ったときだけ呼ぶ(毎フレームではない)
+    public void Set(string newName, Rarity newRarity, string newDescription, string newStats)
+    {
+        itemName = newName;
+        rarity = newRarity;
+        description = newDescription;
+        stats = newStats;
+        if (label != null)
+        {
+            label.text = newName;
+            label.color = newRarity == Rarity.Legendary ? DarkLabel : Color.white;
+        }
+        if (background != null)
+            background.color = RarityColors[(int)newRarity];
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>Inventory.cs：PICK UP で、ひな形を複製してマスを 1 つ増やす</summary>
+<pre><code>using UnityEngine;
+
+/// インベントリ。PICK UP で 1 つ増やす。新しいスロットは template を複製して content の子にし、左上 (0, 0) に置くだけ。
+/// 並べる仕事は content の Layout Group に任せる(無ければ重なる。Ex02)。
+public class Inventory : MonoBehaviour
+{
+    public RectTransform content;
+    public ItemSlot template;   // 非アクティブのひな形(content の外に置く)
+    public int limit = 60;
+
+    public int Count =&gt; content.childCount;
+
+    // PICK UP ボタンの On Click から呼ばれる
+    public void PickUp()
+    {
+        int index = content.childCount;
+        if (index &gt;= limit)
+            return;
+        var slot = Instantiate(template, content, false);
+        slot.name = "Slot_" + index.ToString("00");   // 押したときだけ文字列を作る
+        slot.gameObject.SetActive(true);
+        slot.Apply(index % ItemSlot.KindCount);
+        var rt = (RectTransform)slot.transform;
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = Vector2.zero;
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>ItemDetail.cs：選ばれているアイテムを、右の欄に出す</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+
+/// 選ばれているアイテムの名前・格・説明・数値を右の欄に出す(選択が変わったときだけ書き換える)。BACK と USE の On Click も受ける。
+public class ItemDetail : MonoBehaviour
+{
+    public SlotCursor cursor;
+    public TMP_Text nameText;
+    public TMP_Text rarityText;
+    public TMP_Text descriptionText;
+    public TMP_Text statsText;
+    public TMP_Text caption;
+
+    ItemSlot _shown;
+
+    public ItemSlot Shown =&gt; _shown;
+
+    void Update()
+    {
+        var slot = cursor != null ? cursor.Current : null;
+        if (slot == null || slot == _shown)
+            return;
+        _shown = slot;
+        nameText.SetText(slot.itemName);
+        rarityText.SetText(ItemSlot.RarityNames[(int)slot.rarity]);
+        rarityText.color = ItemSlot.RarityColors[(int)slot.rarity];
+        descriptionText.SetText(slot.description);
+        statsText.SetText(slot.stats);
+    }
+
+    public void Use() { if (caption != null &amp;&amp; _shown != null) caption.SetText("USE: " + _shown.itemName); }
+    public void Back() { if (caption != null) caption.SetText("BACK: not in this sample"); }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>AlignMeter.cs：タブの上端のずれと、すき間を測る（Ex01）</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+
+/// 横に並んだ子の「上端のずれ」と「すき間」を測って表示する(Ex01)。子は Hierarchy の順に左から並んでいるものとする。
+public class AlignMeter : MonoBehaviour
+{
+    public RectTransform row;
+    public TMP_Text label;
+
+    float _diff = -1f, _min = -1f, _max = -1f;
+    readonly Vector3[] _a = new Vector3[4];
+    readonly Vector3[] _b = new Vector3[4];
+
+    public float TopDiff =&gt; _diff;
+    public float GapMin =&gt; _min;
+    public float GapMax =&gt; _max;
+
+    void LateUpdate()
+    {
+        int n = row.childCount;
+        if (n &lt; 2)
+            return;
+        float high = float.MinValue, low = float.MaxValue, gMin = float.MaxValue, gMax = float.MinValue;
+        for (int i = 0; i &lt; n; i++)
+        {
+            Corners((RectTransform)row.GetChild(i), _a);
+            high = Mathf.Max(high, _a[1].y);
+            low = Mathf.Min(low, _a[1].y);
+            if (i == n - 1)
+                break;
+            Corners((RectTransform)row.GetChild(i + 1), _b);
+            float gap = _b[0].x - _a[2].x;
+            gMin = Mathf.Min(gMin, gap);
+            gMax = Mathf.Max(gMax, gap);
+        }
+        float diff = Mathf.Round(high - low);
+        gMin = Mathf.Round(gMin);
+        gMax = Mathf.Round(gMax);
+        if (diff == _diff &amp;&amp; gMin == _min &amp;&amp; gMax == _max)
+            return;
+        _diff = diff; _min = gMin; _max = gMax;
+        label.SetText("Top edges differ {0} px   Gaps {1}-{2} px", diff, gMin, gMax);
+    }
+
+    // 角(左下, 左上, 右上, 右下)を row の座標で取る。1 単位 = Canvas の 1px
+    void Corners(RectTransform rt, Vector3[] c)
+    {
+        rt.GetWorldCorners(c);
+        for (int k = 0; k &lt; 4; k++)
+            c[k] = row.InverseTransformPoint(c[k]);
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>ScrollMeter.cs：スクロールで届くマスの数を測る（Ex03）</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// スクロールで届くスロットの数を表示する(Ex03)。一番下までスクロールしたとき、内容の上端から max(内容の高さ, ビューの高さ) までが見える。
+public class ScrollMeter : MonoBehaviour
+{
+    public ScrollRect scroll;
+    public TMP_Text label;
+
+    readonly Vector3[] _c = new Vector3[4];
+    float _content = -1f, _view = -1f;
+    int _reach = -1, _total = -1;
+
+    public float ContentHeight =&gt; _content;
+    public int Reachable =&gt; _reach;
+    public int Total =&gt; _total;
+
+    void LateUpdate()
+    {
+        var content = scroll.content;
+        float h = Mathf.Round(content.rect.height);
+        float v = Mathf.Round(scroll.viewport.rect.height);
+        float limit = Mathf.Max(h, v) + 0.5f;
+        float top = content.rect.yMax;
+        int reach = 0, total = 0;
+        for (int i = 0; i &lt; content.childCount; i++)
+        {
+            var child = content.GetChild(i);
+            if (!child.gameObject.activeSelf)
+                continue;
+            total++;
+            ((RectTransform)child).GetWorldCorners(_c);
+            if (top - content.InverseTransformPoint(_c[0]).y &lt;= limit)
+                reach++;
+        }
+        if (h == _content &amp;&amp; v == _view &amp;&amp; reach == _reach &amp;&amp; total == _total)
+            return;
+        _content = h; _view = v; _reach = reach; _total = total;
+        label.SetText("Content {0} px   View {1} px   Reachable {2} / {3}", h, v, reach, total);
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>GapMeter.cs：かたまりの中と、かたまりどうしの間隔を測る（Ex04）</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+
+/// 入れ子の縦の並びで、「かたまりの中のすき間」と「かたまりどうしのすき間」を測る(Ex04)。比が大きいほど、かたまりに見える(近接)。
+public class GapMeter : MonoBehaviour
+{
+    public RectTransform list;   // PartyList。子 = かたまり、孫 = 行
+    public TMP_Text label;
+
+    readonly Vector3[] _c = new Vector3[4];
+    float _inside = -1f, _between = -1f;
+
+    public float Inside =&gt; _inside;
+    public float Between =&gt; _between;
+
+    void LateUpdate()
+    {
+        if (list.childCount &lt; 2)
+            return;
+        var a = (RectTransform)list.GetChild(0);
+        var b = (RectTransform)list.GetChild(1);
+        if (a.childCount &lt; 2)
+            return;
+        float inside = Mathf.Round(Bottom((RectTransform)a.GetChild(0)) - Top((RectTransform)a.GetChild(1)));
+        float between = Mathf.Round(Bottom(a) - Top(b));
+        if (inside == _inside &amp;&amp; between == _between)
+            return;
+        _inside = inside; _between = between;
+        label.SetText("Inside {0} px   Between {1} px   x{2:1}", inside, between, inside &gt; 0f ? between / inside : 0f);
+    }
+
+    float Top(RectTransform rt) { rt.GetWorldCorners(_c); return list.InverseTransformPoint(_c[1]).y; }
+    float Bottom(RectTransform rt) { rt.GetWorldCorners(_c); return list.InverseTransformPoint(_c[0]).y; }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>FitMeter.cs：パネルの高さと、中身が必要とする高さを比べる（Ex05）</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// パネルの高さと、中身が必要とする高さ(Layout Group が集計した Preferred Height)を比べる(Ex05)。
+public class FitMeter : MonoBehaviour
+{
+    public RectTransform panel;
+    public TMP_Text label;
+
+    float _h = -1f, _need = -1f;
+
+    public float PanelHeight =&gt; _h;
+    public float Needed =&gt; _need;
+
+    void LateUpdate()
+    {
+        float h = Mathf.Round(panel.rect.height);
+        float need = Mathf.Round(LayoutUtility.GetPreferredHeight(panel));
+        if (h == _h &amp;&amp; need == _need)
+            return;
+        _h = h; _need = need;
+        if (need - h &gt; 1f) label.SetText("Panel {0} px   Needs {1} px   CUT {2} px", h, need, need - h);
+        else label.SetText("Panel {0} px   Needs {1} px   OK", h, need);
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>WidthMeter.cs：3 つのボタンの幅を測る（Ex06）</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+
+/// 下の列の 3 つのボタンの幅を表示する(Ex06)。
+public class WidthMeter : MonoBehaviour
+{
+    public RectTransform bar;
+    public TMP_Text label;
+
+    float _a = -1f, _b = -1f, _c = -1f;
+
+    public float First =&gt; _a;
+    public float Second =&gt; _b;
+    public float Third =&gt; _c;
+
+    void LateUpdate()
+    {
+        if (bar.childCount &lt; 3)
+            return;
+        float a = Mathf.Round(((RectTransform)bar.GetChild(0)).rect.width);
+        float b = Mathf.Round(((RectTransform)bar.GetChild(1)).rect.width);
+        float c = Mathf.Round(((RectTransform)bar.GetChild(2)).rect.width);
+        if (a == _a &amp;&amp; b == _b &amp;&amp; c == _c)
+            return;
+        _a = a; _b = b; _c = c;
+        label.SetText("BACK {0}   PICK UP {1}   USE {2}", a, b, c);
+    }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>PlateMeter.cs：板を重ねたときの、文字のコントラスト比を測る（Ex07）</summary>
+<pre><code>using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// 背景の絵の上に板を重ねたとき、白い文字のいちばん悪いコントラスト比を表示する(Ex07)。
+/// 板の色と背景の色を不透明度で混ぜて比べる目安(sRGB の値で混ぜる。第8章で詳しく扱う)。4.5 : 1 が本文の目安。
+public class PlateMeter : MonoBehaviour
+{
+    public const float Need = 4.5f;
+
+    public Image plate;
+    public Color[] backdropColors;
+    public Color textColor = Color.white;
+    public TMP_Text label;
+
+    float _alpha = -1f, _worst;
+
+    public float Worst =&gt; _worst;
+
+    void LateUpdate()
+    {
+        float a = plate.enabled ? plate.color.a : 0f;
+        if (Mathf.Abs(a - _alpha) &lt; 0.001f)
+            return;
+        _alpha = a;
+        float worst = float.MaxValue;
+        for (int i = 0; i &lt; backdropColors.Length; i++)
+        {
+            Color mixed = Color.Lerp(backdropColors[i], plate.color, a);
+            worst = Mathf.Min(worst, Contrast(textColor, mixed));
+        }
+        _worst = worst;
+        if (worst &gt;= Need) label.SetText("Plate alpha {0:2}   Worst contrast {1:1} : 1   OK", a, worst);
+        else label.SetText("Plate alpha {0:2}   Worst contrast {1:1} : 1   need 4.5", a, worst);
+    }
+
+    public static float Contrast(Color a, Color b)
+    {
+        float la = Luminance(a), lb = Luminance(b);
+        return (Mathf.Max(la, lb) + 0.05f) / (Mathf.Min(la, lb) + 0.05f);
+    }
+
+    static float Luminance(Color c) { return 0.2126f * Lin(c.r) + 0.7152f * Lin(c.g) + 0.0722f * Lin(c.b); }
+    static float Lin(float v) { return v &lt;= 0.04045f ? v / 12.92f : Mathf.Pow((v + 0.055f) / 1.055f, 2.4f); }
+}</code></pre>
+</details>
+<details class="hint">
+<summary>LayoutAudit.cs：Layout Group に並べられている部品を数える（Ex08）</summary>
+<pre><code>using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// root の中の「部品」(ボタン、またはボタンの中ではない文字)のうち、Layout Group に並べられているものを数える(Ex08)。0.5 秒ごと。
+public class LayoutAudit : MonoBehaviour
+{
+    public RectTransform root;
+    public TMP_Text label;
+    public float interval = 0.5f;
+
+    readonly List&lt;RectTransform&gt; _rects = new List&lt;RectTransform&gt;(128);
+    readonly List&lt;LayoutGroup&gt; _groups = new List&lt;LayoutGroup&gt;(16);
+    float _next;
+    int _g = -1, _driven = -1, _parts = -1;
+
+    public int Groups =&gt; _g;
+    public int Driven =&gt; _driven;
+    public int Parts =&gt; _parts;
+
+    void Update()
+    {
+        if (Time.unscaledTime &lt; _next)
+            return;
+        _next = Time.unscaledTime + interval;
+        Count();
+    }
+
+    public void Count()
+    {
+        root.GetComponentsInChildren(false, _groups);
+        int g = 0;
+        for (int i = 0; i &lt; _groups.Count; i++)
+            if (_groups[i].enabled) g++;
+        root.GetComponentsInChildren(false, _rects);
+        int parts = 0, driven = 0;
+        for (int i = 0; i &lt; _rects.Count; i++)
+        {
+            var rt = _rects[i];
+            if (rt == root || !IsPart(rt))
+                continue;
+            parts++;
+            if (IsDriven(rt)) driven++;
+        }
+        if (g == _g &amp;&amp; driven == _driven &amp;&amp; parts == _parts)
+            return;
+        _g = g; _driven = driven; _parts = parts;
+        label.SetText("Layout Groups {0}   Aligned by groups {1} / {2}", g, driven, parts);
+    }
+
+    static bool IsPart(RectTransform rt)
+    {
+        if (rt.GetComponent&lt;Selectable&gt;() != null)
+            return true;
+        if (rt.GetComponent&lt;TMP_Text&gt;() == null)
+            return false;
+        return rt.parent == null || rt.parent.GetComponentInParent&lt;Selectable&gt;() == null;
+    }
+
+    static bool IsDriven(RectTransform rt)
+    {
+        var parent = rt.parent;
+        if (parent == null)
+            return false;
+        var group = parent.GetComponent&lt;LayoutGroup&gt;();
+        if (group == null || !group.enabled)
+            return false;
+        var element = rt.GetComponent&lt;LayoutElement&gt;();
+        return element == null || !element.ignoreLayout;
+    }
+}</code></pre>
+</details>
+
+<h2 id="ch6">6. やってみよう：手置きの SHOP を組み直す</h2>
+<p class="path">Assets/Lessons/H07_LayoutGroup/Scenes/Ex08_Start.unity ／ Ex08_Example.unity</p>
+<p>Ex08_Start は、RPG の SHOP の画面です。タブ 3 つ、商品 9 つ、商品の名前・説明・値段の文字、ボタン 2 つが、すべて 1 つずつ座標を入れて置いてあります。Layout Group は 1 つも使われていません。これを複製して、自分で、Layout Group を使って組み直します。</p>
+<p>Ex08_Example は、作者が QUEST BOARD（クエストの掲示板）の画面で同じことをした一例です。画面の上に <strong>AUTHOR'S EXAMPLE</strong> の帯が出ます。組み方の考え方を見るために開いてみてください。<strong>提出には使いません。</strong></p>
+<p class="label">使うもの</p>
+<ul>
+<li>NameTag：画面の左上の「NAME: your student ID」の文字です。提出で自分の画面だと分かるように、学籍番号に書き換えます</li>
+<li>Horizontal / Vertical / Grid Layout Group、Content Size Fitter、Layout Element：今日の Ex01〜Ex06 の道具です</li>
+<li>Plate：Ex07 と同じ、板です。A を自分で決めます</li>
+<li>LayoutAudit.cs：測る係です。Layout Group の数（Layout Groups）と、Layout Group に並べられている部品の数（Aligned by groups）を数えます。ボタン、またはボタンの中ではない文字が、数える対象の「部品」です</li>
+</ul>
+<figure>
+<img src="images/ex08_game_start.png" alt="Ex08_Start の Game ビュー。SHOP の画面で、3 つのタブ、9 つの商品、DRAGON BLADE の名前と長い説明、PRICE、2 つのボタンが手置きで並び、Readout は Layout Groups 0   Aligned by groups 0 / 18" loading="lazy">
+<figcaption>Ex08_Start の画面。部品が 1 つずつ手で置かれていて、Readout は <code>Layout Groups 0   Aligned by groups 0 / 18</code> です</figcaption>
+</figure>
+<div class="pair">
+<figure>
+<img src="images/ex08_game_example.png" alt="Ex08_Example の Game ビュー。QUEST BOARD の画面。左にクエストのカード 9 枚の格子、右にクエストの説明の板、下にボタン、上に AUTHOR'S EXAMPLE - DO NOT SUBMIT の赤い帯" loading="lazy">
+<figcaption>作者の一例。左にカードの格子、右に説明の板、下にボタンです</figcaption>
+</figure>
+<figure>
+<img src="images/ed08_grid_example_c.png" alt="CardGrid の Inspector。Grid Layout Group の Constraint が Fixed Column Count で、Constraint Count が 3" loading="lazy">
+<figcaption>一例の CardGrid の Grid。Constraint は Fixed Column Count、Count は 3 です</figcaption>
+</figure>
+</div>
+<figure>
+<img src="images/ed08_hierarchy_example_c.png" alt="Hierarchy。Ex08_Example の CardGrid が赤枠で選ばれ、その上下に TabRow、RightPanel、ButtonRow が並ぶ" loading="lazy">
+<figcaption>作者の一例の Hierarchy。CardGrid が赤枠で、TabRow・RightPanel・ButtonRow が同じ階層に並びます</figcaption>
+</figure>
+<p>まず自分で考えて手を動かし、詰まったところでヒントを 1 つずつ開いてみましょう。最後のヒントまで開けば、完成まで進められます。</p>
+
+<details class="hint">
+<summary>ヒント 1：何を作るのか</summary>
+<p>作るのは「自分の SHOP の画面を、Layout Group で組み直したもの」です。見た目を大きく変える必要はありません。<strong>手で座標を入れるのをやめて、規則で並ぶようにする</strong>のが目的です。</p>
+<p>仕分けの目安は、次のとおりです。</p>
+<table>
+<tr><th>部品</th><th>使う道具</th></tr>
+<tr><td>タブ 3 つ</td><td>Horizontal Layout Group（Ex01）</td></tr>
+<tr><td>商品 9 つ</td><td>Grid Layout Group。Constraint を Fixed Column Count にして、列を 3 にする（Ex02）</td></tr>
+<tr><td>名前・説明・値段の 3 つの文字</td><td>Vertical Layout Group と Content Size Fitter（Ex04・Ex05）</td></tr>
+<tr><td>ボタン 2 つ</td><td>Horizontal Layout Group と Layout Element（Ex06）</td></tr>
+<tr><td>背景の絵の上の文字</td><td>Plate の A（Ex07）</td></tr>
+</table>
+<p>Ex08_Example の部品名や配置を写すと、あなたの SHOP の画面とは食い違います。クエストとお店では、見せたい順番が違うからです。「プレイヤーが最初に困るのは何か」から、自分で決めます。</p>
+</details>
+
+<details class="hint">
+<summary>ヒント 2：Ex08_Start を複製して、名前を入れる</summary>
+<ol>
+<li>Project ウィンドウで <code>Assets/Lessons/H07_LayoutGroup/Scenes</code> を開き、<code>Ex08_Start</code> を 1 回クリックして選びます</li>
+<li><kbd>Cmd</kbd> + <kbd>D</kbd>（Windows は <kbd>Ctrl</kbd> + <kbd>D</kbd>）を押して複製します。同じフォルダに、名前の末尾に番号の付いたシーンができます</li>
+<li>複製したシーンの名前を <code>MyShop_学籍番号</code> に変えます（選んだ状態で <kbd>Return</kbd>、Windows は <kbd>F2</kbd>）</li>
+<li>複製したシーンをダブルクリックして開き、Hierarchy の一番上が <code>MyShop_学籍番号</code> になっていることを確かめます</li>
+<li>Hierarchy で <code>Canvas → SafeArea</code> を開き、<code>NameTag</code> をクリックします</li>
+<li>Inspector の <strong>Text</strong> の欄を、<code>NAME: 学籍番号</code> に書き換えます</li>
+</ol>
+<figure>
+<img src="images/ed08_hierarchy_start_c.png" alt="Hierarchy。Ex08_Start の Shop が開き、NameTag が赤枠で選ばれ、Shop の子としてタブ、商品、文字、ボタンが並ぶ" loading="lazy">
+<figcaption>NameTag が赤枠です。Shop の下に、手置きの部品が全部並んでいます</figcaption>
+</figure>
+<p>確認は、Game ビューの左上に自分の学籍番号が出ることです。</p>
+</details>
+
+<details class="hint">
+<summary>ヒント 3：タブ 3 つを、Horizontal Layout Group でそろえる</summary>
+<ol>
+<li>Hierarchy で <code>Shop</code> をクリックして選び、メニューバーの <strong>GameObject → Create Empty Child</strong> をクリックして、Shop の子として空の入れ物を作ります。UI の下に作ると、Rect Transform が付いた入れ物になります</li>
+<li>名前を <code>TabRow</code> に変えます</li>
+<li>Tab_WEAPON・Tab_ARMOR・Tab_ITEM の 3 つを、Hierarchy で <kbd>Cmd</kbd>（Windows は <kbd>Ctrl</kbd>）を押しながらクリックして選び、TabRow の上にドラッグして、子にします</li>
+<li><code>TabRow</code> をクリックし、Inspector の Rect Transform で、Width と Height を、タブ 3 つが入る大きさにします（Width 700、Height 110。最初の 100 × 100 のままだと、タブが入れ物の外へはみ出します）</li>
+<li>Add Component → <strong>Horizontal Layout Group</strong> を足します。足した直後は Child Force Expand の Width と Height がオンで、タブが広がってしまうので、<strong>Spacing</strong> を <code>16</code> にし、Child Force Expand の <strong>Width と Height のチェックをオフ</strong>にします（作者の一例と同じ設定です）</li>
+<li>Scene ビューで、3 つのタブが、そろって並んだことを確かめます。位置が合わないときは、TabRow の Pos X と Pos Y を動かします</li>
+</ol>
+</details>
+
+<details class="hint">
+<summary>ヒント 4：商品 9 つを、Grid Layout Group で並べる</summary>
+<ol>
+<li>ヒント 3 と同じ方法で、<code>GoodsGrid</code> という入れ物を作ります</li>
+<li>Goods_0 から Goods_8 の 9 つを、GoodsGrid の子にします</li>
+<li><code>GoodsGrid</code> に <strong>Grid Layout Group</strong> を足します</li>
+<li><strong>Cell Size</strong> を 150 × 150、<strong>Spacing</strong> を 16 × 16 にします（商品の大きさは 150 × 150 です。一例のカードの格子は、Cell Size 160 × 160、Spacing 16 × 16、Padding 24 です）</li>
+<li><strong>Constraint</strong> を <strong>Fixed Column Count</strong> に変え、<strong>Constraint Count</strong> を <code>3</code> にします</li>
+<li>GoodsGrid の Width と Height を、3 列 × 3 行が入る大きさ（例：Width 520、Height 520）にして、Pos X と Pos Y で、画面の左下あたりに動かします</li>
+</ol>
+</details>
+
+<details class="hint">
+<summary>ヒント 5：説明と、ボタンと、板を整える</summary>
+<ol>
+<li>名前・説明・値段の 3 つの文字（GoodsName・GoodsDesc・Price）を、<code>DescColumn</code> という入れ物の子にして、<strong>Vertical Layout Group</strong> を足します。<strong>Spacing</strong> は <code>12</code>、<strong>Control Child Size</strong> は Width と Height の両方をオン、<strong>Child Force Expand</strong> は Width をオン、Height をオフにします（一例の RightPanel と同じ設定です）。DescColumn の Width は 560 にします</li>
+<li>DescColumn に <strong>Content Size Fitter</strong> を足し、Vertical Fit を Preferred Size にします。長い説明が、値段に重ならなくなります（Ex05）</li>
+<li>BACK と BUY の 2 つのボタンを、<code>ButtonRow</code> という入れ物の子にして、<strong>Horizontal Layout Group</strong> を足します。<strong>Spacing</strong> は <code>24</code>、<strong>Child Alignment</strong> は Middle Center、<strong>Control Child Size</strong> と <strong>Child Force Expand</strong> は Width・Height とも オンにします。ButtonRow の Width は 640、Height は 110 にします（一例と同じ設定です）</li>
+<li>BACK と BUY のそれぞれに <strong>Layout Element</strong> を足し、Min Width と Preferred Width をオンにして <code>200</code> を入れます。そのうえで BUY だけ、Flexible Width をオンにして <code>2</code> を入れます（Ex06）。決定のボタンが広くなります（一例の ACCEPT は 344、BACK は 272 です）</li>
+<li>Shop の中の <code>Plate</code> を選び、Image の Color の A を、文字が読める値にします（Ex07）。目安は 220 です</li>
+</ol>
+<p>Wallet（GOLD の文字）は、入れ物に入れなくてもかまいません。Ex08_Example も、数え方の例として、わざと入れていません。</p>
+</details>
+
+<details class="hint">
+<summary>ヒント 6：Readout を見て、提出のスクリーンショットを撮る</summary>
+<ol>
+<li>Play ボタンを押して、Readout の <code>Layout Groups … Aligned by groups …</code> を見ます。目安は、Layout Groups が 3 以上、Aligned by groups が 14 / 18 以上です（作者の一例は、4 と 17 / 18 です）</li>
+<li>値が増えない部品は、Layout Group の子になっていない可能性があります。Hierarchy で、入れ物の子になっているかを確かめます</li>
+<li>Play 中の状態で、エディタ全体を撮ります（提出するスクリーンショット ②）</li>
+</ol>
+<p><strong>提出するスクリーンショット ②</strong>：Hierarchy のシーン名（<code>MyShop_学籍番号</code>）、自分で作った入れ物、Game ビュー（NAME に自分の学籍番号）、Readout の <code>Layout Groups … Aligned by groups …</code> が 1 枚に写るように、エディタ全体を撮ります。</p>
+<figure>
+<img src="images/ed08_submit_example_c.png" alt="Unity エディタ全体。左に Hierarchy（一番上が MyShop_sample、Shop の中に TabRow と GoodsGrid と ButtonRow）、中央に Game ビュー（NAME: sample、Readout に Layout Groups と Aligned by groups）" loading="lazy">
+<figcaption>提出②の見本。Hierarchy のシーン名と入れ物、Game ビューの NAME、Readout（<code>Layout Groups 3   Aligned by groups 14 / 18</code>）が 1 枚に写っています（sample は見本用の名前で、自分の学籍番号に置き換えます。見本のシーンは配布には入っていません）</figcaption>
+</figure>
+</details>
+<p class="check"><strong>確認：</strong>自分のシーン <code>MyShop_学籍番号</code> で Play し、NAME に自分の学籍番号が出ること、Readout の <code>Layout Groups</code> と <code>Aligned by groups</code> の値が、最初の <code>0</code> と <code>0 / 18</code> より増えていることを確認します。</p>
+
+<h2 id="ch7">7. レイアウトと視線の現場</h2>
+<p>今日の作例は小さな持ち物画面ですが、そろえる、まとめる、背景から分ける、視線を導く、という考え方は、講義 D07 で、いくつかの出典と一緒に出てきました。ここでは、そのうち 5 つを、出典の言葉に近いかたちで確かめます。</p>
+
+<h3>近接・類同・図と地：ゲシュタルトの法則</h3>
+<p>ゲシュタルトの法則は、バラバラの点や線を、無意識に「まとまり」として見る人の性質をまとめたものです。代表的な論文として、ウェルトハイマー（Wertheimer, 1923）が知られています。図と地の関係は、デンマークの心理学者ルビン（Rubin, 1915）が詳しく記述したとされ、ルビンの壺が、図と地の反転の例としてよく知られています。今日の Ex04 の近接、Ex02 の類同、Ex07 の図と地は、この考え方を、画面に当てたものです。</p>
+
+<h3>整列は、機械に任せる</h3>
+<p>Unity のマニュアルには、Grid Layout Group に、Padding・Cell Size・Spacing・Start Corner・Start Axis・Child Alignment・Constraint の項目があることが載っています。Vertical / Horizontal Layout Group も、Padding・Spacing・Child Alignment を持ちます。UI Toolkit では、レイアウトエンジンが Flexbox の一部を実装していて、<code>flex-direction</code> などで、同じ規則を書けます。講義 D07 の「規則を宣言して、そろえる」は、道具が違っても同じ考え方です。</p>
+
+<h3>Z パターンは、印刷物の考え方</h3>
+<p>左上から右上、斜めに左下、右下へ、という視線の流れは、文字の多い印刷物のレイアウトで使われてきた考え方です。ゲームの画面にそのまま当てはまるとは限らず、目安にとどまります。決定ボタンを出口（右下）に置く、リザルト画面のスコアを入口（上）に置く、といった配置が多いのは、この流れに沿うと迷いにくいからだと考えられます。</p>
+
+<h3>3D では、視線誘導はレベルデザインの仕事</h3>
+<p>画面の外の空間でも、視線や足を導く考え方があります。GDC 2015 には、Brendon Chung（Blendo Games）の「Level Design in a Day: Wayfinding &amp; Storytelling Techniques」という講演があります。題名の「ウェイファインディング」は、空間でプレイヤーの足を導く技術のことです。また、Nicolas Oueijan（thatgamecompany）の「Stop Getting Lost: Make Cognitive Maps, Not Levels」では、迷うとは、頭の中の地図と、目の前の景色が合わなくなる瞬間で、街を理解する要素に、道・目印・地区・縁・結節点の 5 つがある、と紹介されています。どちらも、講演の本文は未視聴で、ここでは題名と概要の範囲だけを書いています。</p>
+
+<h3>進む手がかりを、色で示す</h3>
+<p>『Mirror's Edge』は、進む手がかりになる物を赤で示すことで知られています（続編の『Catalyst』の公式記事では、Runner Vision が、進行に使える物を赤で示すと説明されています）。今日の Ex06 で、広げたボタンが視線の出口を強くしたように、色や大きさは、視線の流れを作る道具になります。</p>
+<p class="note">出典（D07 の sources.md より）。Wertheimer, M. (1923). Untersuchungen zur Lehre von der Gestalt, II. <em>Psychologische Forschung</em>, 4, 301–350（論文の中身は未読）。Rubin, E. (1915). <em>Synsoplevede Figurer</em>. Gyldendal（原著は未読で、二次資料による）。Z パターンは Gutenberg diagram の考え方（考案者は確証がないため載せていません）。GDC Vault「Level Design in a Day」（gdcvault.com/play/1022117）、「Stop Getting Lost」（gdcvault.com/play/1027206）。EA「Follow the Red: Runner's Vision in Mirror's Edge Catalyst」。Unity マニュアル「Grid Layout Group」「USS common properties」「Position element with the layout engine」。牧場経営ゲームなど、講義で使った画面の例は、教材用の架空のもので、実在の作品ではありません。</p>
+
+<h2 id="ch8">8. 提出とフォーム</h2>
+<p>提出物は 2 つで、両方そろって提出完了です（合計 100 点）。授業の途中で、数字を書き留めておくと、あとの記入が楽になります。</p>
+
+<h3>1. スクリーンショット 2 枚をファイルで添付（40 点）</h3>
+<p>Classroom の課題に、スクリーンショットを<strong>ファイルとして</strong>添付します。外部サイトのリンクにはしません。撮影は、macOS なら <kbd>Shift</kbd> + <kbd>Cmd</kbd> + <kbd>4</kbd>、Windows なら <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> で範囲を選びます。</p>
+<table>
+<tr><th>提出物</th><th>点</th><th>写すもの</th></tr>
+<tr><td>①</td><td>20</td><td><code>Ex03_ScrollFit</code> を Play した状態のエディタ全体。Inspector に Content Size Fitter（Vertical Fit が Preferred Size）、Game ビューに <code>Reachable 40 / 40</code> と黄色の枠が、1 枚に一緒に写っていること</td></tr>
+<tr><td>②</td><td>20</td><td>自分のシーン <code>MyShop_学籍番号</code> を Play した状態のエディタ全体。Hierarchy のシーン名と、自分で作った入れ物、Game ビューの NAME に自分の学籍番号、Readout の <code>Layout Groups … Aligned by groups …</code> が写っていること</td></tr>
+</table>
+<p class="note"><strong>AUTHOR'S EXAMPLE の帯が写った画像は 0 点です。</strong>Ex08_Example は見本なので、提出する画像に写らないようにします。</p>
+
+<h3>2. 演習記録フォーム 3 問（60 点、各 20 点）</h3>
+<p>Classroom の課題に添付されたフォームに答えます。3 問は、授業中に書き留めた数字を、自分の言葉で結びます。</p>
+<table>
+<tr><th>問</th><th>層</th><th>書くこと</th></tr>
+<tr><td>①</td><td>準備と体験の層</td><td>Ex01 の変更前と変更後の Top edges differ と Gaps、Ex02 の Overlapping、「手で置いた画面で困ること」を 1 文</td></tr>
+<tr><td>②</td><td>情報の層</td><td>Ex04 の Inside・Between・比、Ex05 の Panel と Needs、自分の遊んだゲームで近接が効いている画面を 1 つ（画面の名前と、何と何が寄せてあるか）</td></tr>
+<tr><td>③</td><td>見た目の層と、やってみよう</td><td>Ex06 の 3 つの幅、Ex07 で選んだ A とコントラスト比、Ex08 で「どの部品に、どの Layout Group を使ったか」</td></tr>
+</table>
+<p>記入のときの注意を 2 つ書いておきます。</p>
+<ul>
+<li>数は、<strong>自分の画面に出た値</strong>を、そのまま書きます。値が説明と違ったときも、その数字を書き、なぜだと思うかを書きます</li>
+<li>フォームの記入例は、見本のシーン（Ex08_Example、QUEST BOARD の画面）の値で書いてあります。記入例と同じ値・同じ部品名は 0 点です。自分の SHOP の画面とは、必ず食い違います</li>
+</ul>
+<table>
+<tr><th>作例</th><th>授業中に書き留めておく値</th></tr>
+<tr><td>Ex01</td><td>Top edges differ と Gaps（変更前と変更後）</td></tr>
+<tr><td>Ex02</td><td>Overlapping（Grid の前と後）</td></tr>
+<tr><td>Ex04</td><td>Inside・Between・比（8 → 40、x1.0 → x5.0）</td></tr>
+<tr><td>Ex05</td><td>Panel と Needs（変更前と変更後）</td></tr>
+<tr><td>Ex06</td><td>BACK・PICK UP・USE の幅（変更前と変更後）</td></tr>
+<tr><td>Ex07</td><td>選んだ A、そのときの Worst contrast</td></tr>
+<tr><td>Ex08</td><td>どの部品に、どの Layout Group を使ったか、Readout の値</td></tr>
+</table>
+
+<h2 id="ch9">9. まとめ</h2>
+<p>今日は、手で置いた部品を、規則で並べる部品に直して、整列・まとまり・視線を、別々の数字で調整しました。</p>
+<ul>
+<li><strong>準備（Horizontal Layout Group）</strong>：手で置いた 5 つのタブは、上端が 12 px ずれ、すき間は 22〜58 px でした。Layout Group を足すと、ずれは 0 px、すき間は 40 px で同じになります。</li>
+<li><strong>体験の層（Grid Layout Group・Content Size Fitter）</strong>：格子の規則は、後から増えたマスにも効き、重なりは 5 から 0 になりました。Fitter で Content の高さを中身に合わせると、40 個のマスに全部届きます（Reachable 20 / 40 → 40 / 40）。</li>
+<li><strong>情報の層（Spacing・Content Size Fitter）</strong>：入れ子の Spacing で、色も形も変えずに、3 人のかたまりに見せました（Between が Inside の 5 倍）。パネルは、Fitter で中身の高さに合わせて、説明が切れないようになりました。</li>
+<li><strong>見た目の層（Flexible Width・Plate）</strong>：決定ボタンだけを 384 から 456 に広げ、視線の出口を強くしました。半透明の板で背景を地に退かせると、文字のコントラスト比が 1.2 : 1 から 12.5 : 1 になりました。</li>
+</ul>
+<p>手で座標を入れる方法は、部品が増えるたびにやり直しになります。規則を宣言する方法は、増えた分にも、同じ規則が効きます。自分の SHOP の画面で、どの部品に、どの規則を当てたのかを、もう一度見直してみましょう。</p>
+
+<footer>
+<p>レベルデザイン基礎 2026 後期 演習 H07 ／ 参考：原理編『UnityDesignPrinciples』第7章</p>
+</footer>
+
+</main>
+</body>
+</html>
